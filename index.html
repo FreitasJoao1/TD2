@@ -1,0 +1,2371 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado — Escolas de Interpretação Jurídica</title>
+<style>
+  :root {
+    --ink: #1A1A2E;
+    --parchment: #F5F0E8;
+    --parchment2: #EDE7D9;
+    --gold: #B8963E;
+    --gold-light: #D4AE5C;
+    --gold-pale: #F0E2C0;
+    --red-mark: #8B2020;
+    --blue-pen: #1D3461;
+    --green-pass: #1E5C3A;
+    --green-bg: #E8F5EE;
+    --red-bg: #FAECEC;
+    --muted: #5A5346;
+    --border: #C8BC9E;
+    --serif: 'Georgia', 'Times New Roman', serif;
+    --sans: system-ui, -apple-system, sans-serif;
+    --mono: 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  /* TOP HEADER */
+  #top-bar {
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 0 2rem;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  #top-bar h1 {
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    font-weight: normal;
+    text-transform: uppercase;
+  }
+
+  #progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--gold-pale);
+  }
+
+  #progress-bar {
+    width: 140px;
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  #progress-fill {
+    height: 100%;
+    background: var(--gold-light);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* LAYOUT */
+  #app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 54px);
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    background: var(--parchment2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    position: sticky;
+    top: 54px;
+    height: calc(100vh - 54px);
+  }
+
+  .sidebar-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 0 1.25rem 0.5rem;
+  }
+
+  .nav-item {
+    display: block;
+    padding: 0.55rem 1.25rem;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.35;
+    background: none;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    text-align: left;
+    width: 100%;
+  }
+
+  .nav-item:hover {
+    background: rgba(184,150,62,0.12);
+    color: var(--gold);
+  }
+
+  .nav-item.active {
+    border-left-color: var(--gold);
+    background: rgba(184,150,62,0.15);
+    color: var(--blue-pen);
+    font-weight: 600;
+  }
+
+  .nav-item .nav-score {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    float: right;
+  }
+
+  .nav-item.completed .nav-score { color: var(--green-pass); }
+
+  /* MAIN CONTENT */
+  #main {
+    padding: 2.5rem 3rem;
+    max-width: 820px;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  #home-screen .hero-title {
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  #home-screen .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .subject-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 2rem;
+  }
+
+  .subject-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .subject-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 2px 12px rgba(184,150,62,0.15);
+    transform: translateY(-1px);
+  }
+
+  .subject-card .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .subject-card h3 {
+    font-family: var(--serif);
+    font-size: 15px;
+    margin: 6px 0 4px;
+    color: var(--ink);
+  }
+
+  .subject-card .sub-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .subject-card .done-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--green-bg);
+    color: var(--green-pass);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .mixed-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mixed-card {
+    background: var(--ink);
+    color: var(--gold-light);
+    border-radius: 6px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .mixed-card:hover {
+    background: var(--blue-pen);
+    transform: translateY(-1px);
+  }
+
+  .mixed-card .m-num {
+    font-family: var(--mono);
+    font-size: 20px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .mixed-card span {
+    font-size: 12px;
+    color: var(--gold-pale);
+  }
+
+  /* QUIZ SCREEN */
+  .quiz-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quiz-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+
+  .quiz-title {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--ink);
+  }
+
+  .quiz-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-topic-tag {
+    background: var(--gold-pale);
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .q-text {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .options-list {
+    list-style: none;
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--parchment);
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.5;
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+
+  .option-btn:hover:not(.answered) {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+
+  .option-btn.selected-correct {
+    border-color: var(--green-pass);
+    background: var(--green-bg);
+    color: var(--green-pass);
+    font-weight: 600;
+  }
+
+  .option-btn.selected-wrong {
+    border-color: var(--red-mark);
+    background: var(--red-bg);
+    color: var(--red-mark);
+  }
+
+  .option-btn.reveal-correct {
+    border-color: var(--green-pass);
+    background: var(--green-bg);
+    color: var(--green-pass);
+    font-weight: 600;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    text-align: center;
+    line-height: 20px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+    margin-right: 10px;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  .option-btn.selected-correct .option-letter { border-color: var(--green-pass); background: var(--green-pass); color: white; }
+  .option-btn.selected-wrong .option-letter { border-color: var(--red-mark); background: var(--red-mark); color: white; }
+  .option-btn.reveal-correct .option-letter { border-color: var(--green-pass); background: var(--green-pass); color: white; }
+
+  .feedback-box {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback-box.correct { background: var(--green-bg); color: var(--green-pass); border-left: 3px solid var(--green-pass); }
+  .feedback-box.wrong { background: var(--red-bg); color: var(--red-mark); border-left: 3px solid var(--red-mark); }
+
+  /* OPEN QUESTION */
+  .open-question textarea {
+    width: 100%;
+    min-height: 140px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--parchment);
+    resize: vertical;
+    line-height: 1.6;
+    margin-top: 1rem;
+  }
+
+  .open-question textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: white;
+  }
+
+  .open-gabarito {
+    margin-top: 16px;
+    background: var(--gold-pale);
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    padding: 14px 16px;
+    display: none;
+  }
+
+  .open-gabarito .gabarito-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+
+  .open-gabarito p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .btn-gabarito {
+    margin-top: 12px;
+    padding: 8px 18px;
+    background: none;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+
+  .btn-gabarito:hover { background: var(--gold); color: white; }
+
+  /* NAV BUTTONS */
+  .quiz-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-primary {
+    padding: 10px 24px;
+    background: var(--ink);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .btn-primary:hover { background: var(--blue-pen); }
+  .btn-primary:disabled { opacity: 0.4; cursor: default; }
+
+  .btn-outline {
+    padding: 10px 22px;
+    background: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .q-counter { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+
+  /* RESULTS */
+  .result-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2.5rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .score-ring {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 6px solid var(--gold-pale);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .score-ring.pass { border-color: var(--green-pass); }
+  .score-ring.fail { border-color: var(--red-mark); }
+
+  .score-num { font-family: var(--serif); font-size: 2rem; color: var(--ink); line-height: 1; }
+  .score-denom { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+  .result-title { font-family: var(--serif); font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .result-sub { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 8px;
+    margin: 1.5rem 0;
+  }
+
+  .review-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+
+  .review-dot.ok { background: var(--green-bg); color: var(--green-pass); border: 1px solid var(--green-pass); }
+  .review-dot.bad { background: var(--red-bg); color: var(--red-mark); border: 1px solid var(--red-mark); }
+  .review-dot.open { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold); }
+
+  /* SECTION DIVIDER IN HOME */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2rem 0 1rem;
+  }
+
+  .section-divider span {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .stamp {
+    display: inline-block;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    transform: rotate(-2deg);
+    margin-left: 6px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 768px) {
+    #app { grid-template-columns: 1fr; }
+    #sidebar { display: none; }
+    #main { padding: 1.5rem; }
+    .subject-grid { grid-template-columns: 1fr; }
+    .mixed-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <h1>Escolas de Interpretação Jurídica</h1>
+  <div id="progress-wrap">
+    <span id="progress-text">0 / 10 simulados</span>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+  </div>
+</div>
+
+<div id="app">
+  <nav id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Início</div>
+      <button class="nav-item active" onclick="showHome()">Painel Geral</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Simulados por Tema</div>
+      <button class="nav-item" id="nav-0" onclick="startQuiz(0)">Escola da Exegese</button>
+      <button class="nav-item" id="nav-1" onclick="startQuiz(1)">Historicismo (Savigny)</button>
+      <button class="nav-item" id="nav-2" onclick="startQuiz(2)">Jurisprudência dos Conceitos</button>
+      <button class="nav-item" id="nav-3" onclick="startQuiz(3)">Jurisprudência dos Interesses</button>
+      <button class="nav-item" id="nav-4" onclick="startQuiz(4)">Mov. do Direito Livre</button>
+      <button class="nav-item" id="nav-5" onclick="startQuiz(5)">Realismo Jurídico</button>
+      <button class="nav-item" id="nav-6" onclick="startQuiz(6)">Kelsen / Teoria Pura</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Simulados Mistos</div>
+      <button class="nav-item" id="nav-7" onclick="startQuiz(7)">Misto I</button>
+      <button class="nav-item" id="nav-8" onclick="startQuiz(8)">Misto II</button>
+      <button class="nav-item" id="nav-9" onclick="startQuiz(9)">Misto III</button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- HOME SCREEN -->
+    <div id="home-screen" class="screen active">
+      <p class="hero-sub" style="font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Teoria do Direito · Hermenêutica Jurídica</p>
+      <h2 class="hero-title">Simulados de<br>Escolas Jurídicas</h2>
+      <p class="hero-sub">7 simulados temáticos (10 fechadas + 1 discursiva cada) e 3 simulados mistos. As alternativas não seguem padrão sequencial — preste atenção ao conteúdo.</p>
+
+      <div class="section-divider"><div class="divider-line"></div><span>Por Escola</span><div class="divider-line"></div></div>
+
+      <div class="subject-grid" id="subject-grid"></div>
+
+      <div class="section-divider"><div class="divider-line"></div><span>Simulados Mistos</span><div class="divider-line"></div></div>
+
+      <div class="mixed-grid" id="mixed-grid"></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="screen">
+      <div class="quiz-header">
+        <div class="quiz-eyebrow" id="quiz-eyebrow"></div>
+        <div class="quiz-title" id="quiz-title"></div>
+        <div class="quiz-meta" id="quiz-meta"></div>
+      </div>
+      <div id="questions-container"></div>
+      <div class="quiz-nav">
+        <button class="btn-outline" onclick="showHome()">← Painel</button>
+        <span class="q-counter" id="q-counter"></span>
+        <button class="btn-primary" id="btn-submit" onclick="submitQuiz()">Finalizar Simulado</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="result-screen" class="screen">
+      <div class="quiz-header">
+        <div class="quiz-eyebrow" id="res-eyebrow"></div>
+        <div class="quiz-title">Resultado</div>
+      </div>
+      <div class="result-panel">
+        <div class="score-ring" id="score-ring">
+          <div class="score-num" id="score-num">0</div>
+          <div class="score-denom" id="score-denom">/ 10</div>
+        </div>
+        <div class="result-title" id="result-title"></div>
+        <div class="result-sub" id="result-sub"></div>
+        <div class="review-grid" id="review-grid"></div>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="retryQuiz()">Refazer Simulado</button>
+        <button class="btn-outline" onclick="showHome()">← Painel Geral</button>
+        <button class="btn-outline" id="next-quiz-btn" onclick="nextQuiz()">Próximo Simulado →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const QUIZZES = [
+
+// ═══════════════════════════════════════
+// 0 — ESCOLA DA EXEGESE
+// ═══════════════════════════════════════
+{
+  title: "Escola da Exegese",
+  eyebrow: "SIMULADO 01 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "A Escola da Exegese surgiu como resposta direta a um evento político-jurídico específico. Qual foi o principal catalisador de seu aparecimento na França do século XIX?",
+      options: [
+        "A Revolução Francesa de 1789, que aboliu o Antigo Regime e impôs o racionalismo jusnaturalista",
+        "A promulgação do Code Civil de 1804, que tornou o texto legislativo o eixo central do ordenamento",
+        "O debate entre Savigny e Thibaut sobre a codificação alemã, que influenciou os juristas franceses",
+        "A unificação dos Estados alemães, que exigiu um direito comum de base romanista"
+      ],
+      correct: 1,
+      feedback: "O Code Civil napoleônico de 1804 é o marco institucional da Escola da Exegese: a codificação transformou a lei escrita no objeto por excelência da ciência jurídica, deslocando o costume e o direito romano como fontes primárias."
+    },
+    {
+      type: "mc",
+      text: "Merlin de Douai e Demolombe são comumente associados à Escola da Exegese. O que distingue fundamentalmente o método desses juristas frente às correntes jusnaturalistas precedentes?",
+      options: [
+        "A recusa ao direito romano como fonte subsidiária e a preferência pelo costume local",
+        "A distinção entre norma positivada e princípios morais, sem negar a validade dos princípios",
+        "A exclusão de fundamentos racionais ou morais extratextuais como critério interpretativo válido",
+        "O reconhecimento de que o juiz pode suprir lacunas com base em equidade natural"
+      ],
+      correct: 2,
+      feedback: "A Exegese rompeu com o jusnaturalismo ao afirmar que a lei positiva é completa em si mesma e que o intérprete não deve recorrer a princípios extratextuais — morais, racionais ou históricos — para resolver casos."
+    },
+    {
+      type: "mc",
+      text: "Na visão exegética, o que significa a máxima 'a vontade do legislador como único critério hermenêutico'? Qual a consequência prática para o juiz?",
+      options: [
+        "O juiz deve reconstruir o sentido histórico da norma a partir das transformações sociais posteriores à sua edição",
+        "O juiz pode preencher lacunas com base no espírito geral do sistema, sem violar o texto",
+        "O juiz tem liberdade para adaptar a lei à moral vigente, desde que não contrarie a letra da norma",
+        "O juiz é reduzido a um aplicador mecânico que busca tão somente a intenção original do legislador histórico"
+      ],
+      correct: 3,
+      feedback: "Para a Exegese, o magistrado é a 'boca da lei' — não cria nem adapta, apenas declara o sentido querido pelo legislador no momento de elaboração da norma, o que Montesquieu havia previsto para o Judiciário."
+    },
+    {
+      type: "mc",
+      text: "A expressão 'bouche de la loi' (boca da lei), atribuída a Montesquieu mas radicalizada pela Escola da Exegese, descreve qual concepção de função jurisdicional?",
+      options: [
+        "O magistrado apenas enuncia o direito já contido na lei, sem qualquer papel criativo ou integrativo",
+        "O magistrado interpreta livremente, mas sempre referenciado pelo texto legal",
+        "O magistrado subordina a lei à constituição, garantindo a supremacia desta",
+        "O magistrado produz normas concretas ao julgar casos, complementando o legislativo"
+      ],
+      correct: 0,
+      feedback: "A metáfora da 'boca da lei' sintetiza a ideia exegética de que o juiz apenas vocaliza o que o texto legal já contém, sem acrescentar qualquer elemento próprio — negando a função criativa da jurisdição."
+    },
+    {
+      type: "mc",
+      text: "Uma das críticas mais contundentes à Escola da Exegese é a chamada 'ilusão de completude'. A que se refere esse problema?",
+      options: [
+        "À crença de que a interpretação literal sempre conduz a resultados justos",
+        "À suposição de que o ordenamento jurídico não possui lacunas e que o legislador previu todas as situações",
+        "À ideia de que o direito costumeiro complementa a lei positiva de forma harmoniosa",
+        "À pretensão de que o direito natural fornece parâmetros objetivos para a interpretação"
+      ],
+      correct: 1,
+      feedback: "A completude do ordenamento — negação de lacunas — é pressuposto central da Exegese: o Código seria um sistema fechado e autossuficiente, capaz de oferecer solução para qualquer conflito. Essa premissa foi amplamente criticada como fictícia."
+    },
+    {
+      type: "mc",
+      text: "O 'fetichismo da lei', conceito usado para criticar a Exegese, alude principalmente a qual deformação metodológica?",
+      options: [
+        "O recurso excessivo à doutrina estrangeira como fonte interpretativa",
+        "A absolutização do texto normativo como se a letra da lei esgotasse todo o direito possível",
+        "A confusão entre legalidade e legitimidade, aceitando qualquer conteúdo legislativo como vinculante",
+        "A priorização da interpretação sistemática sobre a gramatical em casos de conflito"
+      ],
+      correct: 1,
+      feedback: "O fetichismo da lei designa a veneração quase religiosa do texto normativo, tratando-o como entidade sagrada e imutável — recusa-se a questionar o conteúdo material da norma ou sua adequação social, moral ou constitucional."
+    },
+    {
+      type: "mc",
+      text: "Qual a posição da Escola da Exegese em relação ao direito consuetudinário (costumeiro) frente à lei escrita?",
+      options: [
+        "O costume é fonte primária junto com a lei, sobretudo quando revela a vontade popular",
+        "O costume pode ser invocado para preencher lacunas, mas não pode contrariar a lei",
+        "O costume é irrelevante juridicamente: apenas a lei codificada tem força vinculante",
+        "O costume e a lei têm a mesma hierarquia, cabendo ao juiz decidir qual prevalece no caso concreto"
+      ],
+      correct: 2,
+      feedback: "Para a Exegese, somente a lei escrita e codificada produz direito vinculante. O costume não tem força normativa autônoma — é no máximo dado histórico para auxiliar a compreensão da intenção do legislador."
+    },
+    {
+      type: "mc",
+      text: "A Escola da Exegese entrou em declínio no final do século XIX. Qual das seguintes razões melhor explica esse processo?",
+      options: [
+        "A invasão napoleônica da Prússia, que impediu a recepção do Code Civil na Europa Central",
+        "A incapacidade do método exegético de lidar com relações sociais e econômicas que o legislador de 1804 não havia antecipado",
+        "A aprovação de um novo código francês que incorporou o Volksgeist de Savigny",
+        "A influência crescente do realismo americano, que foi adotado pelas faculdades de direito francesas"
+      ],
+      correct: 1,
+      feedback: "A industrialização, o surgimento do capitalismo financeiro e as novas formas de contrato expuseram as limitações do Code de 1804, demonstrando que a lei codificada não era um sistema completo — o que solapou a premissa central da Exegese."
+    },
+    {
+      type: "mc",
+      text: "Como a Escola da Exegese tratava a distinção entre interpretação extensiva e interpretação restritiva da lei?",
+      options: [
+        "Proibia ambas, exigindo que o sentido literal fosse rigorosamente observado em toda situação",
+        "Permitia a interpretação extensiva quando a literalidade contrariasse a equidade",
+        "Admitia ambas como recursos legítimos para revelar a vontade do legislador contida no texto",
+        "Proibia a interpretação extensiva, autorizando apenas a restritiva para proteger direitos individuais"
+      ],
+      correct: 2,
+      feedback: "Para a Exegese, tanto a interpretação extensiva quanto a restritiva eram admissíveis, desde que seu único objetivo fosse desvelar a vontade original do legislador — nunca introduzir critérios externos ao texto."
+    },
+    {
+      type: "mc",
+      text: "Qual relação existe entre a Escola da Exegese e o positivismo jurídico em sentido amplo?",
+      options: [
+        "A Exegese é uma das expressões históricas do positivismo, pois reduz o direito ao direito positivo estatal sem referência a parâmetros suprapositivos",
+        "A Exegese e o positivismo são correntes opostas: enquanto esta valoriza o texto, aquele prioriza os princípios",
+        "O positivismo surgiu como crítica à Exegese, propondo a separação entre direito e moral que aquela não reconhecia",
+        "A Exegese é positivista apenas quanto à fonte, mas admite o controle moral do conteúdo das leis"
+      ],
+      correct: 0,
+      feedback: "A Escola da Exegese é considerada uma das manifestações históricas do positivismo jurídico: ao rejeitar o jusnaturalismo e circunscrever o direito ao texto legislativo estatal, articula a tese central positivista de que o direito é aquilo que o Estado prescreve."
+    },
+    {
+      type: "open",
+      text: "O exegeta Demolombe afirmou: 'Meu lema é: os textos acima de tudo!'. Discuta como essa posição hermenêutica, levada às últimas consequências, pode conflitar com a ideia de justiça material. Utilize ao menos dois exemplos para fundamentar sua resposta.",
+      gabarito: "Espera-se que o candidato identifique que a absolutização do texto legal pode produzir resultados injustos quando: (1) a lei é aplicada retroativamente ou em contextos sociais radicalmente diferentes dos previstos pelo legislador histórico — e.g., normas do Code de 1804 aplicadas a relações trabalhistas industriais inexistentes em 1804; (2) uma norma formalmente válida tem conteúdo intrinsecamente injusto — e.g., leis segregacionistas interpretadas literalmente. O conflito essencial é que a Exegese confunde legalidade com legitimidade, tratando a conformidade textual como sinônimo de justiça, o que a filosofia jurídica pós-positivista (Radbruch, Dworkin) contesta: lei positiva injusta em grau extremo perde sua validade jurídica (fórmula de Radbruch)."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 1 — HISTORICISMO JURÍDICO (SAVIGNY)
+// ═══════════════════════════════════════
+{
+  title: "Historicismo Jurídico (Savigny)",
+  eyebrow: "SIMULADO 02 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "O debate entre Savigny e Thibaut em 1814 é um marco do pensamento jurídico alemão. Qual era a proposta de Thibaut que Savigny refutou?",
+      options: [
+        "Adotar o direito consuetudinário local como fonte exclusiva do ordenamento prussiano",
+        "Elaborar um código civil unificado para os Estados alemães, inspirado no modelo napoleônico",
+        "Separar definitivamente o direito canônico do direito civil nas cortes alemãs",
+        "Criar uma escola histórica que privilegiasse o estudo do direito romano clássico"
+      ],
+      correct: 1,
+      feedback: "Thibaut defendeu, em 'Sobre a necessidade de um direito civil geral para a Alemanha' (1814), a codificação à maneira francesa. Savigny respondeu que tal codificação seria prematura e artificial, pois o direito alemão ainda não havia amadurecido historicamente."
+    },
+    {
+      type: "mc",
+      text: "O conceito de Volksgeist, central no pensamento de Savigny, implica qual compreensão sobre a origem do direito?",
+      options: [
+        "O direito é uma criação deliberada do Estado soberano, expressando sua vontade racional",
+        "O direito emana do espírito do povo, desenvolvendo-se organicamente como a língua e os costumes",
+        "O direito é universalmente dado pela razão, cabendo ao legislador apenas positivá-lo",
+        "O direito decorre de pactos entre governantes e governados, devendo refletir a vontade geral"
+      ],
+      correct: 1,
+      feedback: "Para Savigny, o direito não é criado artificialmente — ele nasce e cresce junto com o povo, como expressão de sua consciência histórica (Volksgeist). Por isso, a codificação precipitada petrificaria um processo ainda vivo."
+    },
+    {
+      type: "mc",
+      text: "Na metodologia interpretativa de Savigny, quatro elementos devem ser empregados conjuntamente para compreender uma norma. Qual deles considerava o conteúdo lógico-racional da lei, ou seja, os pensamentos que a compõem como sistema coerente?",
+      options: [
+        "O elemento gramatical",
+        "O elemento histórico",
+        "O elemento lógico",
+        "O elemento sistemático"
+      ],
+      correct: 2,
+      feedback: "O elemento lógico (ou racional) examina a estrutura interna do pensamento jurídico contido na norma — a coerência das ideias que a compõem. Não se confunde com o sistemático (relação com o todo do ordenamento) nem com o histórico (contexto de sua gênese)."
+    },
+    {
+      type: "mc",
+      text: "Savigny criticava a codificação por razões históricas e metodológicas. Qual das seguintes críticas reflete mais fielmente sua posição sobre os perigos de uma codificação prematura?",
+      options: [
+        "A codificação favoreceria juízes conservadores, que interpretariam as normas em sentido regressivo",
+        "Um código congela o direito num momento histórico, impedindo que ele evolua conforme as transformações do povo",
+        "A codificação tornaria o direito inacessível ao povo comum, concentrando poder nos juristas profissionais",
+        "Um código nacional impossibilitaria a recepção do direito internacional e geraria isolamento jurídico"
+      ],
+      correct: 1,
+      feedback: "Para Savigny, a codificação 'fossilizaria' o direito num instante histórico, interrompendo o processo orgânico de desenvolvimento. O direito deve permanecer vivo como a língua — em constante mutação com o espírito do povo."
+    },
+    {
+      type: "mc",
+      text: "A Escola Histórica de Savigny distinguia dois momentos históricos do direito: o direito como fato (costume vivido) e o direito como ciência (sistematizado pelos juristas). Que papel os juristas desempenham nesse esquema?",
+      options: [
+        "Os juristas criam normas positivas que substituem o costume quando este se torna impreciso",
+        "Os juristas revelam e sistematizam o direito já latente na consciência popular, tornando-o preciso e transmissível",
+        "Os juristas subordinam o costume à razão universal, depurando o que há de irracional na tradição",
+        "Os juristas são árbitros entre o legislador e o povo, decidindo quais costumes merecem positivação"
+      ],
+      correct: 1,
+      feedback: "No esquema savigniano, o jurista não cria direito — ele descobre e articula o que já existe na consciência jurídica do povo. A ciência jurídica é instrumento de revelação, não de produção do direito."
+    },
+    {
+      type: "mc",
+      text: "Como Savigny se posicionava em relação ao direito romano? Qual a razão para valorizar o estudo romanista mesmo em seu contexto germânico?",
+      options: [
+        "O direito romano era, para Savigny, o conteúdo do Volksgeist alemão, pois havia sido recepcionado historicamente pela prática jurídica dos povos germânicos",
+        "Savigny valorizava o direito romano por sua racionalidade universal, aproximando-se do jusnaturalismo",
+        "O direito romano era modelo de código para os alemães, pois Savigny admitia a codificação quando feita a partir de fontes históricas próprias",
+        "Savigny via o direito romano como síntese do espírito europeu, superior ao costume local em termos de equidade"
+      ],
+      correct: 0,
+      feedback: "Para Savigny, o direito romano havia sido recepcionado pelos alemães ao longo dos séculos, tornando-se parte do próprio Volksgeist germânico. Estudá-lo era, portanto, estudar a história jurídica do povo alemão — não importar um modelo estrangeiro."
+    },
+    {
+      type: "mc",
+      text: "Qual a diferença fundamental entre o historicismo jurídico de Savigny e o jusnaturalismo racionalista do século XVIII?",
+      options: [
+        "O jusnaturalismo aceita a positivação pelo Estado; o historicismo a rejeita",
+        "O historicismo admite a existência de direitos naturais imutáveis, enquanto o jusnaturalismo os nega",
+        "O jusnaturalismo busca princípios universais e atemporais; o historicismo radica o direito na particularidade histórica de cada povo",
+        "O historicismo subordina o direito ao Estado; o jusnaturalismo o subordina à Igreja"
+      ],
+      correct: 2,
+      feedback: "O jusnaturalismo racionalista postulava um direito natural universal, válido para todos os povos em todos os tempos. Savigny inverteu essa premissa: não há direito válido fora do contexto histórico e cultural específico de cada comunidade."
+    },
+    {
+      type: "mc",
+      text: "O conceito savigniano de 'instituto jurídico' (Rechtsinstitut) como unidade orgânica do direito implica que a interpretação normativa deve:",
+      options: [
+        "Decompor a norma em seus elementos gramaticais, interpretando cada palavra autonomamente",
+        "Considerar a norma sempre em relação ao instituto jurídico maior ao qual pertence, buscando sua coerência interna",
+        "Subordinar a norma à vontade do legislador histórico, como defendia a Exegese francesa",
+        "Aplicar analogia exclusivamente com base no texto legal, proibindo referências à tradição jurídica"
+      ],
+      correct: 1,
+      feedback: "Os institutos jurídicos são organismos vivos que reúnem normas afins. Para Savigny, interpretar corretamente exige compreender a norma dentro do instituto ao qual pertence — como órgão num corpo — e não isoladamente."
+    },
+    {
+      type: "mc",
+      text: "Qual o principal limite do historicismo jurídico savigniano que levou à sua superação por correntes posteriores como a Jurisprudência dos Conceitos?",
+      options: [
+        "Savigny negava completamente o papel da lei escrita, o que tornou seu sistema inaplicável nos tribunais",
+        "A ênfase no passado histórico dificultava a resposta sistemática às demandas de certeza e dedutibilidade exigidas pela prática jurídica industrial do século XIX",
+        "Savigny defendia a criação de um grande código europeu, projeto que foi politicamente recusado pelos Estados nacionais",
+        "O historicismo era excessivamente legicentrista, ignorando completamente o costume como fonte normativa"
+      ],
+      correct: 1,
+      feedback: "O historicismo identificava o direito com o processo histórico, mas não oferecia o rigor lógico-dedutivo que a prática jurídica do século XIX demandava. A Jurisprudência dos Conceitos herdou a atenção ao direito romano, mas substituiu a historicidade pela sistematicidade científica."
+    },
+    {
+      type: "mc",
+      text: "No pensamento de Savigny, o costume é uma fonte de direito fundamentalmente diferente da lei. Qual a razão jurídico-filosófica dessa distinção?",
+      options: [
+        "O costume é inferior à lei porque não passa pelo procedimento legislativo formal que garante legitimidade democrática",
+        "O costume expressa diretamente a consciência jurídica do povo, enquanto a lei é mediação técnica que pode distorcer o Volksgeist",
+        "O costume é forma primitiva de direito, válida apenas enquanto não há lei que regule a matéria",
+        "A lei escrita é mais segura juridicamente, razão pela qual Savigny preferia a codificação ao costume"
+      ],
+      correct: 1,
+      feedback: "Para Savigny, o costume é a manifestação mais autêntica e direta do Volksgeist, pois brota espontaneamente da prática do povo. A lei é instrumento técnico-formal que pode ou não capturar fielmente essa consciência. Por isso, o costume tem precedência filosófica sobre a lei escrita."
+    },
+    {
+      type: "open",
+      text: "Savigny argumentou, em 1814, que a Alemanha não estava 'madura' para a codificação. Explique o que significa essa maturidade no contexto do Volksgeist e avalie se o mesmo argumento poderia ser usado no Brasil do século XIX para se opor à elaboração do Código Civil de 1916.",
+      gabarito: "O candidato deve explicar que, para Savigny, a maturidade para a codificação exige que o espírito do povo (Volksgeist) tenha desenvolvido formas jurídicas estáveis, reconhecíveis e sistematizáveis pela ciência do direito. Num povo cujo direito ainda está em formação histórica — em constante mutação — codificar seria artificializar um processo orgânico, cristalizando soluções inadequadas. Transposto ao Brasil: o argumento seria plausível em termos savignianos, dado que o Brasil de 1916 era uma sociedade plural (ex-escravista, rural, com múltiplas tradições jurídicas regionais), sem consolidação de um Volksgeist unitário. No entanto, o candidato deve também problematizar: (1) a argumentação do Volksgeist pressupõe uma homogeneidade cultural que sociedades coloniais multirraciais não possuem; (2) a codificação pode ser instrumento de modernização deliberada, como defendia a Jurisprudência dos Interesses; (3) no contexto brasileiro, a codificação respondia a demandas de segurança jurídica para um mercado capitalista em formação, tendo Clóvis Beviláqua optado por um ecletismo que reconhecia os contextos históricos locais."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 2 — JURISPRUDÊNCIA DOS CONCEITOS
+// ═══════════════════════════════════════
+{
+  title: "Jurisprudência dos Conceitos",
+  eyebrow: "SIMULADO 03 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "Ihering, em sua fase inicial, e Puchta são figuras centrais da Jurisprudência dos Conceitos. O que caracteriza fundamentalmente o método dessa escola?",
+      options: [
+        "A busca pelos interesses sociais em conflito como guia da interpretação normativa",
+        "A construção de um sistema jurídico fechado a partir de conceitos gerais abstratos, do qual se deduzem soluções para casos concretos",
+        "A livre criação do direito pelo juiz com base na experiência social e nos fatos da vida",
+        "O recurso à história do povo como fundamento de validade das normas jurídicas"
+      ],
+      correct: 1,
+      feedback: "A Jurisprudência dos Conceitos (Begriffsjurisprudenz) opera dedutivamente: constrói conceitos gerais — como propriedade, negócio jurídico, obrigação — e deles extrai logicamente soluções para casos concretos, aspirando à matemática do direito."
+    },
+    {
+      type: "mc",
+      text: "Georg Friedrich Puchta desenvolveu a ideia de uma 'genealogia dos conceitos' (Genealogie der Begriffe). O que essa metáfora expressa sobre a estrutura do sistema jurídico?",
+      options: [
+        "O direito é um conjunto de regras vinculadas geneticamente ao costume histórico de cada povo",
+        "Conceitos jurídicos derivam uns dos outros em hierarquia lógica, como numa árvore genealógica, do mais geral ao mais específico",
+        "A genealogia dos conceitos rastreia a origem histórica de cada instituto jurídico para determinar seu alcance",
+        "Os conceitos jurídicos são transmitidos entre gerações pela tradição oral dos juristas"
+      ],
+      correct: 1,
+      feedback: "Puchta visualizava o direito como uma pirâmide conceitual: no ápice, conceitos absolutamente gerais (como 'direito subjetivo'); no base, conceitos específicos que são logicamente derivados dos superiores — a 'genealogia' é hierarquia lógica, não histórica."
+    },
+    {
+      type: "mc",
+      text: "A expressão 'jurisprudência de conceitos' ficou associada à ideia de 'cálculo de conceitos'. O que Ihering quis criticar com essa expressão ao romper com a escola em sua fase madura?",
+      options: [
+        "A excessiva influência do direito romano clássico nas decisões dos tribunais alemães",
+        "O emprego da matemática como modelo para a filosofia do direito, em vez da lógica aristotélica",
+        "A crença de que a manipulação lógica de conceitos é suficiente para resolver problemas jurídicos, ignorando os fins e interesses que o direito deve satisfazer",
+        "O abandono do Volksgeist savigniano em favor de construções abstratas desconectadas da história"
+      ],
+      correct: 2,
+      feedback: "Na segunda fase de sua obra (A finalidade no direito), Ihering abandonou o conceitualismo e criticou a ilusão de que conceitos jurídicos operam como elementos matemáticos: na verdade, o direito serve a fins sociais concretos, e os conceitos são instrumentos, não fins em si mesmos."
+    },
+    {
+      type: "mc",
+      text: "Para a Jurisprudência dos Conceitos, qual é o papel da lacuna no ordenamento jurídico?",
+      options: [
+        "As lacunas são inevitáveis e devem ser preenchidas pelo juiz com base nos costumes locais",
+        "As lacunas não existem: a lógica do sistema conceitual sempre permite deduzir a solução correta",
+        "As lacunas são preenchidas pelo legislador, sendo vedado ao juiz qualquer atividade integrativa",
+        "As lacunas revelam insuficiência do legislador e autorizam o juiz a criar direito novo por equidade"
+      ],
+      correct: 1,
+      feedback: "Uma das pretensões centrais da Begriffsjurisprudenz é a plenitude do sistema: se o ordenamento é um todo conceitual coerente, qualquer questão pode ser resolvida dedutivamente a partir dos conceitos já existentes — as lacunas aparentes são resolvidas por inferência lógica."
+    },
+    {
+      type: "mc",
+      text: "O Pandectismo (Pandektenwissenschaft) é frequentemente tratado como expressão máxima da Jurisprudência dos Conceitos. Qual tradição jurídica o Pandectismo sistematizou?",
+      options: [
+        "O direito consuetudinário germânico medieval, resgatado por Savigny das fontes locais",
+        "O direito canônico medieval, especialmente a obra de Graciano",
+        "O direito romano do Corpus Juris Civilis, especialmente o Digesto, reelaborado cientificamente",
+        "O direito natural moderno de Grotius e Pufendorf, traduzido em sistema positivo"
+      ],
+      correct: 2,
+      feedback: "O Pandectismo trabalhava sobre as Pandectas (= Digesto), a compilação justinianeia de textos clássicos romanos, que a recepção havia incorporado ao direito comum alemão. Sobre esse material, construiu conceitos abstratos e sistemáticos — especialmente o conceito de negócio jurídico (Rechtsgeschäft)."
+    },
+    {
+      type: "mc",
+      text: "Bernhard Windscheid, um dos maiores pandectistas, criou a teoria do 'pressuposto' (Voraussetzung) para lidar com casos em que a vontade declarada divergia da vontade real. O que essa teoria revela sobre os limites internos do método conceitualista?",
+      options: [
+        "Windscheid provou que o método lógico-dedutivo era superior ao histórico ao resolver casos complexos",
+        "A necessidade de criar esse conceito especial indicava que a lógica conceitual pura não cobria todas as situações da vida jurídica, exigindo retoques ad hoc",
+        "A teoria do pressuposto consolidou a primazia da vontade subjetiva sobre o texto contratual no direito alemão",
+        "Windscheid demonstrou que o direito romano era um sistema completo capaz de responder a todas as questões modernas"
+      ],
+      correct: 1,
+      feedback: "A teoria do pressuposto, criada para lidar com hipóteses de erro e frustração de expectativas, revelava uma fratura no edifício conceitual: a vida real gerava situações que o sistema fechado não podia resolver por mera dedução, forçando a criação de conceitos 'costurados' — sinal da crise interna do método."
+    },
+    {
+      type: "mc",
+      text: "A Jurisprudência dos Conceitos influenciou diretamente a estrutura do BGB alemão de 1900 (Bürgerliches Gesetzbuch). Qual característica do BGB reflete mais claramente essa influência?",
+      options: [
+        "A organização em torno de títulos históricos que narram a evolução do instituto jurídico",
+        "A presença de uma Parte Geral que reúne conceitos abstratos aplicáveis a todo o ordenamento privado",
+        "A ênfase em cláusulas abertas e princípios sociais que permitem ao juiz adaptar a lei ao caso",
+        "A incorporação dos costumes germânicos locais como fontes expressamente reconhecidas no texto"
+      ],
+      correct: 1,
+      feedback: "A Parte Geral do BGB — que antecede os livros de obrigações, propriedade, família e sucessões — é tributária direta do Pandectismo: reúne os conceitos fundamentais (negócio jurídico, representação, prescrição) que se aplicam dedutivamente a todos os ramos do direito privado."
+    },
+    {
+      type: "mc",
+      text: "Uma decisão judicial que resolve um caso de responsabilidade civil partindo do conceito abstrato de 'relação obrigacional', deduzindo logicamente a obrigação de indenizar, exemplifica a aplicação do método conceitualista. Qual seria a crítica da Jurisprudência dos Interesses a esse procedimento?",
+      options: [
+        "O método conceitualista é aceitável, mas deveria consultar a jurisprudência histórica romana antes de decidir",
+        "O raciocínio abstrato é válido, desde que o conceito seja derivado do Volksgeist e não da razão pura",
+        "O juiz ignorou os interesses concretos em conflito — do lesado e do lesante — que o direito da responsabilidade civil busca equilibrar, tornando a decisão formalmente válida mas materialmente distante dos fins do instituto",
+        "A crítica correta seria que o juiz não consultou os valores morais da comunidade antes de decidir"
+      ],
+      correct: 2,
+      feedback: "Para a Jurisprudência dos Interesses (Heck, Stoll), o direito não deve ser aplicado por dedução de conceitos, mas pela ponderação dos interesses materiais que a norma visa proteger. A decisão conceitualista pode chegar a resultado formal mas injusto ao ignorar quem de fato é favorecido."
+    },
+    {
+      type: "mc",
+      text: "Qual das correntes abaixo pode ser considerada reação direta aos excessos da Jurisprudência dos Conceitos, representando a transição para uma visão mais teleológica do direito?",
+      options: [
+        "A Escola Histórica de Savigny, que antecedeu temporalmente a Begriffsjurisprudenz",
+        "O realismo jurídico americano de Holmes, que surgiu nos EUA mas não dialogou com a tradição alemã",
+        "A Escola da Exegese francesa, que operava de modo igualmente dedutivista",
+        "A Jurisprudência dos Interesses de Philipp Heck, que propôs substituir a lógica dos conceitos pela avaliação dos interesses em jogo"
+      ],
+      correct: 3,
+      feedback: "A Jurisprudência dos Interesses surge explicitamente como crítica ao conceitualismo: Heck argumentou que o legislador toma decisões com base em interesses em conflito, e o juiz deve reconstruir esses interesses para aplicar a norma — não manipular conceitos abstratos."
+    },
+    {
+      type: "mc",
+      text: "No sistema pandectista, o conceito de 'negócio jurídico' (Rechtsgeschäft) é uma construção abstrata que não existia como tal no direito romano clássico. O que esse dado revela sobre o método da Jurisprudência dos Conceitos?",
+      options: [
+        "O Pandectismo era, afinal, uma escola de direito natural, pois criava conceitos a priori",
+        "O Pandectismo demonstrava que os conceitos são construções científicas dos juristas, não dados extraídos diretamente das fontes históricas",
+        "A criação do negócio jurídico prova que os pandectistas eram jusnaturalistas disfarçados de positivistas",
+        "O fato revela que o Pandectismo abandonou o direito romano e criou um direito genuinamente germânico"
+      ],
+      correct: 1,
+      feedback: "O 'negócio jurídico' é invenção doutrinária — abstração construída pelos pandectistas a partir de figuras do direito romano (compra, doação, testamento), mas que não existia como conceito geral no direito romano clássico. Isso revela que os conceitos são produtos da ciência jurídica, e não espelhos da realidade histórica."
+    },
+    {
+      type: "open",
+      text: "A Jurisprudência dos Conceitos aspirava a tornar o direito uma ciência exata, comparável à matemática. Analise criticamente essa aspiração: em que medida ela é possível e em que medida ela é ilusória? Fundamente com referência às contribuições e limites do método conceitualista.",
+      gabarito: "O candidato deve identificar a contribuição do método: rigor sistemático, previsibilidade das decisões, coerência interna do ordenamento e bases para a dogmática jurídica moderna (conceito de negócio jurídico, negócio abstrato vs. causal, etc.). O limite fundamental é a falácia do 'cálculo de conceitos': o direito lida com conflitos humanos concretos, cujas soluções corretas dependem de valorações éticas, políticas e econômicas que não emergem de operações lógicas. Ihering (fase madura), Heck e o próprio BGB com suas cláusulas gerais (boa-fé, bons costumes) demonstraram que o sistema conceitual fecha sem solução situações que a vida social constantemente produz. O candidato pode mencionar que a lógica formal é instrumento necessário mas insuficiente: garante coerência interna mas não garante justiça do resultado."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 3 — JURISPRUDÊNCIA DOS INTERESSES
+// ═══════════════════════════════════════
+{
+  title: "Jurisprudência dos Interesses",
+  eyebrow: "SIMULADO 04 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "Philipp Heck, principal representante da Jurisprudência dos Interesses, propôs uma nova teoria da interpretação. Qual é o núcleo de sua proposta?",
+      options: [
+        "O juiz deve identificar os interesses em conflito que motivaram a elaboração da lei e avaliá-los para resolver casos novos",
+        "O juiz deve deduzir a solução a partir dos conceitos gerais do ordenamento, sem considerar fatores sociais",
+        "O juiz é livre para criar direito sempre que a lei for insuficiente, baseando-se nos valores da comunidade",
+        "O juiz deve reconstruir o Volksgeist histórico para determinar o sentido original das normas"
+      ],
+      correct: 0,
+      feedback: "Para Heck, a lei é o resultado de um juízo valorativo do legislador sobre interesses em conflito. O intérprete deve reconstruir essa avaliação e, ao resolver casos não previstos, ponderar os mesmos interesses segundo os valores que o legislador teria aplicado."
+    },
+    {
+      type: "mc",
+      text: "A Jurisprudência dos Interesses distingue entre 'interesses causais' e 'interesses críticos'. Qual a diferença fundamental entre essas categorias?",
+      options: [
+        "Interesses causais são os que geraram a lei; interesses críticos são os que emergem após sua promulgação e que o juiz deve levar em conta na interpretação",
+        "Interesses causais são econômicos; interesses críticos são morais e devem prevalecer sobre os econômicos",
+        "Interesses causais são do autor; interesses críticos são do réu, e a lei deve equilibrá-los",
+        "Interesses causais referem-se ao texto da lei; interesses críticos referem-se à realidade social que a lei pretende regular"
+      ],
+      correct: 0,
+      feedback: "Os interesses causais são os que motivaram historicamente o legislador a criar a norma. Os interesses críticos são os que emergem na aplicação — situações novas que o legislador não previu. O juiz usa os causais para reconstituir a lógica valorativa da lei e aplica esse padrão aos críticos."
+    },
+    {
+      type: "mc",
+      text: "Como a Jurisprudência dos Interesses se posiciona em relação à analogia jurídica?",
+      options: [
+        "Proíbe a analogia, pois ela viola o princípio da separação dos poderes ao permitir ao juiz criar direito",
+        "Admite a analogia apenas quando há texto legal que a autorize expressamente",
+        "Rejeita a analogia baseada em semelhança formal entre institutos, exigindo que a analogia identifique a mesma constelação de interesses em conflito",
+        "Prefere a analogia à interpretação extensiva, pois esta deforma o texto enquanto aquela respeita os limites da norma"
+      ],
+      correct: 2,
+      feedback: "Para a Jurisprudência dos Interesses, analogia válida não é a que identifica semelhanças formais entre textos, mas a que reconhece a mesma estrutura de interesses conflitantes — garantindo que a solução analógica realize o mesmo balanceamento valorativo da norma original."
+    },
+    {
+      type: "mc",
+      text: "Heck distingue entre 'obediência à lei' e 'pensamento da lei'. Qual é a implicação prática dessa distinção para o juiz diante de uma lacuna?",
+      options: [
+        "Diante de lacuna, o juiz deve paralisar o processo e aguardar manifestação legislativa",
+        "O juiz deve obedecer apenas ao texto expresso e declarar a impossibilidade de julgamento",
+        "O juiz não se limita à letra da lei (obediência literal), mas deve reconstituir o 'pensamento' — a valoração dos interesses — que a lei teria formulado se previsse o caso",
+        "O juiz deve consultar dicionários jurídicos para determinar o significado técnico dos termos da lei"
+      ],
+      correct: 2,
+      feedback: "A distinção permite ao juiz ir além da obediência mecânica ao texto: ao aplicar o 'pensamento da lei' (Denkweise des Gesetzes), o magistrado pensa como o legislador teria pensado se tivesse enfrentado a situação não prevista — preenchendo lacunas sem violar a lógica normativa."
+    },
+    {
+      type: "mc",
+      text: "Qual crítica Heinrich Stoll, um dos seguidores de Heck, introduziu para aprimorar a teoria dos interesses?",
+      options: [
+        "Stoll defendeu que os interesses econômicos devem ter primazia sobre os interesses morais na interpretação",
+        "Stoll propôs que o juiz considere não apenas interesses particulares, mas também o 'interesse da comunidade' como parâmetro valorativo autônomo",
+        "Stoll rejeitou a noção de interesses, substituindo-a pela de 'valores constitucionalmente garantidos'",
+        "Stoll afirmou que a Jurisprudência dos Interesses era equivalente ao método histórico de Savigny"
+      ],
+      correct: 1,
+      feedback: "Stoll introduziu o interesse da comunidade (Gemeinschaftsinteresse) como categoria que transcende os interesses privados em conflito, reconhecendo que o direito serve também a fins coletivos que o intérprete deve ponderar — dimensão que Heck havia subestimado."
+    },
+    {
+      type: "mc",
+      text: "Em que aspecto a Jurisprudência dos Interesses avança em relação à Escola da Exegese no tratamento das lacunas?",
+      options: [
+        "Enquanto a Exegese negava lacunas, a Jurisprudência dos Interesses admite a incompletude do ordenamento e fornece ao juiz critérios materiais para preenchê-las",
+        "A Jurisprudência dos Interesses também nega lacunas, mas usa conceitos ao invés de textos para cobrir todas as hipóteses",
+        "A Jurisprudência dos Interesses elimina as lacunas por analogia formal, enquanto a Exegese as preenchia por equidade",
+        "Ambas negam lacunas, mas diferem no método: a Exegese usa a vontade do legislador e a Jurisprudência usa os costumes"
+      ],
+      correct: 0,
+      feedback: "A Exegese pressupunha a completude: o ordenamento não tem lacunas. A Jurisprudência dos Interesses reconhece que lacunas existem e são legítimas, devendo ser preenchidas pelo juiz por meio da avaliação dos interesses — tornando a atividade jurisdicional explicitamente criativa nos limites permitidos pelo sistema."
+    },
+    {
+      type: "mc",
+      text: "A Jurisprudência dos Interesses dialogou com o movimento da Freirechtslehre (Direito Livre). Qual a principal diferença entre as duas correntes?",
+      options: [
+        "A Freirechtslehre defendia o uso de interesses econômicos; a Jurisprudência dos Interesses defendia interesses morais",
+        "A Jurisprudência dos Interesses mantinha a primazia da lei e do legislador; a Freirechtslehre defendia que o juiz poderia afastar a lei quando contrária à justiça",
+        "A Freirechtslehre era exclusivamente aplicada ao direito penal; a Jurisprudência dos Interesses ao direito civil",
+        "As duas correntes eram idênticas — Freirechtslehre e Interessenjurisprudenz são nomes distintos para o mesmo movimento"
+      ],
+      correct: 1,
+      feedback: "Essa é uma distinção crucial: Heck mantinha o legislador como autoridade suprema — o juiz pondera interesses, mas dentro dos marcos que a lei fixa. A Freirechtslehre (Ehrlich, Kantorowicz) ia além: o juiz pode decidir contra a lei quando ela for injusta ou inadequada ao caso concreto."
+    },
+    {
+      type: "mc",
+      text: "Como a Jurisprudência dos Interesses compreende a relação entre norma e realidade social?",
+      options: [
+        "A norma é produto da razão pura, sem relação com a realidade social que pretende regular",
+        "A norma é um instrumento para resolver conflitos de interesses, e sua interpretação deve sempre referir-se aos interesses sociais reais que lhe deram origem e que ela pretende equilibrar",
+        "A realidade social é irrelevante para a interpretação normativa, que deve operar exclusivamente no plano lógico",
+        "A norma cria a realidade social, de modo que os interesses 'pré-jurídicos' não existem antes da positivação"
+      ],
+      correct: 1,
+      feedback: "A Jurisprudência dos Interesses é empírica: o direito tem raízes em conflitos sociais reais. A norma é resposta a esses conflitos, e interpretá-la requer compreender qual conflito motivou o legislador — o que vincula inextricavelmente o texto jurídico à realidade social."
+    },
+    {
+      type: "mc",
+      text: "Qual das seguintes afirmações sobre a teoria dos interesses de Heck é INCORRETA?",
+      options: [
+        "O legislador pondera interesses ao criar a lei, e o juiz deve reconstruir essa ponderação",
+        "A interpretação deve considerar os interesses históricos que geraram a norma",
+        "O juiz tem liberdade absoluta para afastar a lei quando considerar que os interesses não foram bem ponderados",
+        "Lacunas devem ser preenchidas por analogia de interesses, não por analogia formal"
+      ],
+      correct: 2,
+      feedback: "Esta afirmação é incorreta segundo Heck: o juiz NÃO tem liberdade absoluta para afastar a lei. A vinculação ao legislador é mantida — o juiz reconstrui e prolonga a avaliação legal dos interesses, mas não a substitui por sua própria. Isso diferencia Heck da Freirechtslehre."
+    },
+    {
+      type: "mc",
+      text: "Em que medida a Jurisprudência dos Interesses pode ser vista como precursora da teoria da ponderação de princípios desenvolvida por Alexy no século XX?",
+      options: [
+        "Não há relação: Alexy trabalhava com normas constitucionais, enquanto Heck se limitava ao direito privado",
+        "Ambas propõem técnicas de pesagem e comparação de interesses ou valores em conflito, reconhecendo que o direito exige avaliações valorativas que vão além da subsunção lógica",
+        "A Jurisprudência dos Interesses antecipa Alexy apenas quanto ao método, mas rejeita a ideia de que princípios têm caráter normativo",
+        "A ponderação de Alexy é mais restrita que a teoria dos interesses, pois só se aplica a conflitos entre direitos fundamentais"
+      ],
+      correct: 1,
+      feedback: "A Jurisprudência dos Interesses é um antecedente importante da teoria dos princípios e da ponderação: ambas reconhecem que o aplicador do direito não subsume mecanicamente, mas avalia e compara valores ou interesses. Alexy, Dworkin e a jurisprudência de valores alemã são herdeiros dessa tradição."
+    },
+    {
+      type: "open",
+      text: "Um contrato de prestação de serviços não prevê expressamente o que ocorre em caso de pandemia que impeça a execução. O juiz deve resolver o caso. Como a Jurisprudência dos Interesses orientaria o raciocínio do magistrado nessa situação? Contraste com o método da Jurisprudência dos Conceitos.",
+      gabarito: "Segundo a Jurisprudência dos Interesses, o juiz deve: (1) identificar os interesses em conflito (credor que quer a prestação ou o equivalente; devedor que teve sua capacidade de execução objetivamente frustrada); (2) reconstruir quais interesses o legislador ponderou ao criar as normas sobre inadimplemento e caso fortuito/força maior; (3) verificar se a pandemia se enquadra na ratio dessas normas, identificando que o legislador, ao tratar de impedimento objetivo, quis proteger o devedor impedido por fato externo imprevisível; (4) aplicar analogicamente o regime da impossibilidade superveniente, não por semelhança formal de textos, mas porque os interesses são os mesmos. Em contraste, a Jurisprudência dos Conceitos operaria partindo do conceito abstrato de 'obrigação', subconceito 'impossibilidade', e deduziria a solução a partir das definições — sem considerar que a pandemia é situação historicamente inédita que exige avaliação dos fins da norma. O método conceitualista poderia chegar à mesma solução por outra via, mas falharia se o conceito de 'caso fortuito' estivesse formalmente definido de modo que excluísse pandemias."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 4 — MOVIMENTO DO DIREITO LIVRE
+// ═══════════════════════════════════════
+{
+  title: "Movimento do Direito Livre",
+  eyebrow: "SIMULADO 05 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "Hermann Kantorowicz, sob o pseudônimo Gnaeus Flavius, publicou em 1906 o manifesto 'A luta pela ciência do direito'. Qual era a tese central do documento?",
+      options: [
+        "O direito deve ser inteiramente codificado para garantir previsibilidade e segurança jurídica",
+        "O juiz deve ser apenas a boca da lei, aplicando o texto sem qualquer criatividade",
+        "O juiz tem o direito e o dever de criar direito livre quando a lei for insuficiente ou injusta para o caso concreto",
+        "A interpretação deve ser sempre gramatical, pois o legislador expressa sua vontade na literalidade do texto"
+      ],
+      correct: 2,
+      feedback: "Kantorowicz argumentou que o direito não se esgota na lei positiva: existe um 'direito livre' que o juiz pode e deve declarar quando o direito estatal não oferece solução adequada. A decisão judicial tem fundamento autônomo na consciência jurídica do magistrado."
+    },
+    {
+      type: "mc",
+      text: "Eugen Ehrlich, com sua sociologia jurídica, distinguia entre 'direito estatal' e 'direito vivo'. Qual é a diferença essencial entre essas duas categorias?",
+      options: [
+        "O direito estatal é justo; o direito vivo é a expressão dos costumes que podem ser injustos",
+        "O direito estatal é o conjunto de normas positivadas; o direito vivo é o conjunto de regras que efetivamente regulam a conduta nas associações humanas, independentemente de estarem positivadas",
+        "O direito estatal regula relações públicas; o direito vivo regula relações privadas e familiares",
+        "O direito vivo é superior ao estatal porque emana diretamente da razão natural dos povos"
+      ],
+      correct: 1,
+      feedback: "Para Ehrlich, a maior parte das relações sociais é regulada por normas que não estão na lei — contratos informais, costumes comerciais, normas familiares — que constituem o 'direito vivo' (lebendes Recht). O direito estatal é apenas a ponta do iceberg jurídico."
+    },
+    {
+      type: "mc",
+      text: "O Movimento do Direito Livre criticava o que denominava 'ilusão da interpretação'. A que fenômeno essa expressão se referia?",
+      options: [
+        "À crença de que os juízes aplicam as leis tal como estão escritas, quando na prática sempre exercem criação judicial disfarçada de interpretação",
+        "À ideia equivocada de que é possível interpretar a vontade do legislador histórico",
+        "Ao erro dos positivistas de acreditar que a lei é produto da vontade do povo",
+        "À confusão entre interpretar e aplicar a lei, que só os juristas profissionais sabem distinguir"
+      ],
+      correct: 0,
+      feedback: "A 'ilusão da interpretação' é a ficção de que o juiz apenas 'descobre' o sentido já contido na lei, quando na realidade sempre escolhe entre possibilidades, valora e decide. O Direito Livre propunha que essa criação fosse reconhecida e exercida abertamente."
+    },
+    {
+      type: "mc",
+      text: "Qual a relação entre o Movimento do Direito Livre e o conceito de 'lacuna' no ordenamento?",
+      options: [
+        "O Direito Livre negava a existência de lacunas, pois o sistema legal sempre permite deduzir uma solução",
+        "O Direito Livre admitia lacunas e propunha que fossem preenchidas unicamente pelo costume histórico",
+        "O Direito Livre ia além das lacunas: defendia que mesmo quando há regra aplicável, o juiz pode afastá-la se levar a resultado injusto",
+        "O Direito Livre reconhecia lacunas apenas no direito penal, impondo analogia ao juiz criminal"
+      ],
+      correct: 2,
+      feedback: "Essa é a radicalidade do Direito Livre: não é apenas sobre lacunas (onde todos admitem alguma criatividade judicial). Kantorowicz e Ehrlich defendiam que mesmo quando existe regra, o juiz pode e deve afastá-la se o resultado for injusto — o que vai muito além da posição de Heck."
+    },
+    {
+      type: "mc",
+      text: "Como o Movimento do Direito Livre se diferencia da Jurisprudência dos Interesses de Philipp Heck no que concerne à autoridade da lei sobre o juiz?",
+      options: [
+        "Ambas as correntes são idênticas quanto à autoridade da lei — a diferença está apenas nos critérios de interpretação",
+        "A Jurisprudência dos Interesses mantém a lei como norma vinculante suprema; o Direito Livre autoriza o juiz a afastá-la por razões de justiça",
+        "O Direito Livre é mais legalista que a Jurisprudência dos Interesses, pois exige maior fidelidade ao texto",
+        "A Jurisprudência dos Interesses era aplicada ao direito privado; o Direito Livre, apenas ao direito público"
+      ],
+      correct: 1,
+      feedback: "Essa é a divisão fundamental: Heck respeita a lei e opera dentro dela. O Direito Livre reconhece que o juiz pode transcender a lei — o que gerava críticas quanto à segurança jurídica e ao risco de arbítrio judicial."
+    },
+    {
+      type: "mc",
+      text: "A principal crítica ao Movimento do Direito Livre, feita por positivistas como Kelsen, refere-se a qual risco institucional?",
+      options: [
+        "O Direito Livre tornaria o juiz dependente do legislativo, pois sempre precisaria de autorização legal para decidir",
+        "O Direito Livre produziria decisões irracionais, pois os juízes não têm formação filosófica adequada",
+        "A liberdade judicial plena comprometeria a segurança jurídica e a previsibilidade das decisões, pondo em risco o estado de direito",
+        "O Direito Livre favoreceria os poderosos economicamente, que têm mais acesso a juízes simpáticos a seus interesses"
+      ],
+      correct: 2,
+      feedback: "Kelsen e os positivistas criticaram duramente o Direito Livre: se o juiz pode afastar a lei por razões de 'justiça', a segurança jurídica desaparece — cada juiz decidirá conforme seus valores pessoais, tornando o direito imprevisível e potencialmente arbitrário."
+    },
+    {
+      type: "mc",
+      text: "A sociologia jurídica de Eugen Ehrlich identificou o 'centro de gravidade' do desenvolvimento jurídico. Onde ele localizava esse centro?",
+      options: [
+        "No poder legislativo, que expressa a vontade democrática do povo",
+        "Nos tribunais superiores, que uniformizam a interpretação das leis",
+        "Na sociedade e nas associações humanas (família, empresa, comunidade), onde o direito vivo se forma espontaneamente",
+        "Na ciência jurídica universitária, que sistematiza o direito e orienta a prática"
+      ],
+      correct: 2,
+      feedback: "Ehrlich deslocou o centro do direito do Estado para a sociedade: é nas associações (Verbände) — família, corporações, grupos informais — que o direito realmente opera e se desenvolve, antes e independentemente de qualquer positivação estatal."
+    },
+    {
+      type: "mc",
+      text: "Qual das seguintes correntes pode ser considerada uma consequência negativa ou radicalização distorcida do Movimento do Direito Livre no contexto político europeu do século XX?",
+      options: [
+        "O positivismo normativista de Kelsen, que respondeu ao Direito Livre com um sistema fechado e formal",
+        "A escola da ponderação de Alexy, que limitou a criatividade judicial aos casos de conflito entre princípios",
+        "A jurisprudência nazista, que invocou a ideia de 'direito vivo do povo' para legitimar decisões racistas afastando a lei positiva",
+        "O realismo escandinavo, que rejeitou inteiramente a criatividade judicial em favor do empirismo"
+      ],
+      correct: 2,
+      feedback: "Uma das críticas históricas mais sérias ao Direito Livre é que a ideia de 'direito do povo' afastando a lei escrita foi apropriada pelo discurso jurídico nazista para legitimar decisões discriminatórias — mostrando o perigo político do judicialismo sem freios normativos."
+    },
+    {
+      type: "mc",
+      text: "Kantorowicz propunha que o juiz, ao decidir por 'direito livre', deveria pautar-se em qual critério básico para evitar o arbítrio?",
+      options: [
+        "Na vontade majoritária expressa em pesquisas de opinião pública realizadas antes de cada julgamento",
+        "Na convicção jurídica do grupo social ao qual pertence o magistrado",
+        "Na consciência jurídica objetiva da comunidade (Rechtsbewusstsein), não na subjetividade individual do juiz",
+        "Nos valores universais da razão natural, que transcendem os contextos históricos e culturais"
+      ],
+      correct: 2,
+      feedback: "Para Kantorowicz, o 'direito livre' não é o direito do capricho individual do juiz: é expressão da consciência jurídica objetiva da comunidade. O magistrado deve captar os valores compartilhados pelo grupo social — o que ainda é uma forma de controle, embora difusa e contestável."
+    },
+    {
+      type: "mc",
+      text: "O conceito de 'direito vivo' de Ehrlich antecipou qual abordagem metodológica do direito no século XX?",
+      options: [
+        "O formalismo jurídico de Hart, que separou regras primárias de regras secundárias",
+        "O realismo jurídico americano, que estudava empiricamente as decisões judiciais e o comportamento dos juízes",
+        "A sociologia jurídica e o pluralismo legal, que reconhecem a coexistência de múltiplos sistemas normativos além do estatal",
+        "A hermenêutica de Gadamer, que analisava a fusão de horizontes na compreensão dos textos jurídicos"
+      ],
+      correct: 2,
+      feedback: "Ehrlich é considerado fundador da sociologia do direito e precursor do pluralismo jurídico: ao reconhecer normas não estatais como jurídicas, abriu caminho para estudos sobre direito informal, direito indígena, direito empresarial e outros sistemas normativos paralelos ao estatal."
+    },
+    {
+      type: "open",
+      text: "O Movimento do Direito Livre propunha que o juiz possa afastar a lei em nome da justiça. Discuta os riscos e benefícios dessa posição, especialmente em contextos de regimes democráticos e em contextos de regimes autoritários.",
+      gabarito: "O candidato deve identificar os benefícios: (1) flexibilidade para produzir justiça no caso concreto quando a lei produz resultado absurdo; (2) reconhecimento honesto do papel criativo do judiciário; (3) possibilidade de o direito se adaptar mais rapidamente que o processo legislativo. Os riscos: (1) em democracias, o juiz sem limitação normativa substitui a vontade do parlamento eleito — problema de legitimidade democrática; (2) previsibilidade comprometida — cidadãos não sabem como serão julgados; (3) em regimes autoritários, a 'consciência jurídica do povo' pode ser manipulada para justificar perseguições — o nazismo usou esse argumento. O candidato deve concluir que, no estado de direito democrático contemporâneo, o Direito Livre em sentido puro é inaceitável, mas a intuição de que o juiz exerce atividade criativa foi incorporada de forma controlada pela teoria pós-positivista: o juiz cria, mas com fundamentos explícitos, controláveis e vinculados ao sistema de direitos."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 5 — REALISMO JURÍDICO
+// ═══════════════════════════════════════
+{
+  title: "Realismo Jurídico",
+  eyebrow: "SIMULADO 06 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "Oliver Wendell Holmes Jr., em sua famosa frase, definiu o direito como 'as profecias do que os tribunais farão de fato'. Que concepção jurídica essa afirmação expressa?",
+      options: [
+        "O direito é o conjunto de normas formalmente válidas, independentemente de como os tribunais as aplicam",
+        "O direito é aquilo que os juízes efetivamente decidem nos casos concretos, tornando as normas escritas apenas previsões sobre o comportamento judicial futuro",
+        "O direito é a expressão da consciência moral coletiva do povo, que os tribunais revelam ao julgar",
+        "O direito é o sistema de conceitos abstratos construído pela ciência jurídica para organizar as fontes formais"
+      ],
+      correct: 1,
+      feedback: "Holmes introduziu a 'teoria preditiva': o direito, do ponto de vista do 'bad man' (aquele que ignora a moral e quer apenas saber o que lhe acontecerá), são as previsões do que os tribunais decidirão — não as normas em papel. Essa virada empírica é o coração do realismo americano."
+    },
+    {
+      type: "mc",
+      text: "Karl Llewellyn, um dos maiores realistas americanos, cunhou a distinção entre 'paper rules' e 'real rules'. O que essa distinção indica?",
+      options: [
+        "Que as normas escritas (paper rules) são mais importantes que as normas costumeiras (real rules)",
+        "Que as regras formalmente enunciadas nos textos jurídicos frequentemente diferem das regras efetivamente aplicadas pelos juízes nos casos concretos",
+        "Que o realismo propõe substituir as leis escritas por decisões judiciais não fundamentadas",
+        "Que as normas processuais (paper) têm caráter diferente das normas materiais (real) do ordenamento"
+      ],
+      correct: 1,
+      feedback: "Llewellyn distinguiu as 'regras de papel' — como os textos legais enunciam as normas — das 'regras reais' — como os tribunais efetivamente decidem. Para o realismo, a ciência jurídica deve estudar as regras reais, não apenas as de papel."
+    },
+    {
+      type: "mc",
+      text: "O realismo jurídico americano desenvolveu-se em crítica ao formalismo. Qual era a premissa central do formalismo que o realismo rejeitava?",
+      options: [
+        "A crença de que o legislador tem legitimidade democrática para produzir normas vinculantes",
+        "A ideia de que as decisões judiciais são resultado mecânico da aplicação lógica de normas gerais a fatos particulares",
+        "A suposição de que o costume é fonte normativa equivalente à lei escrita",
+        "A tese de que o direito natural é superior ao direito positivo e limita sua validade"
+      ],
+      correct: 1,
+      feedback: "O formalismo (Langdell, especialmente) tratava o direito como ciência de princípios, e a decisão como silogismo. O realismo rejeitou esse modelo mecânico: os juízes são influenciados por fatores não jurídicos (personalidade, contexto social, intuições), e a justificação formal vem depois da decisão."
+    },
+    {
+      type: "mc",
+      text: "Jerome Frank, realista radical, distinguia entre o 'mito da certeza jurídica' e a realidade das decisões. Qual aspecto específico do processo judicial ele enfatizou como fonte de imprevisibilidade?",
+      options: [
+        "A complexidade dos textos normativos, que tornava a interpretação ambígua e incerta",
+        "A incerteza sobre os fatos do caso — quais foram os fatos reais que o juiz considerou — e não apenas sobre o direito aplicável",
+        "A interferência política do Poder Executivo nas decisões dos tribunais inferiores",
+        "A ausência de jurisprudência consolidada nos tribunais superiores americanos"
+      ],
+      correct: 1,
+      feedback: "Frank era um 'realista dos fatos' (fact skeptic): identificou que a maior incerteza jurídica não está na norma (law uncertainty), mas na determinação dos fatos pelo tribunal — o que o júri acredita, como o juiz percebe as testemunhas. Essa incerteza fática é irredutível e subestimada."
+    },
+    {
+      type: "mc",
+      text: "O realismo escandinavo (Hägerström, Ross, Olivecrona) diferencia-se do realismo americano em qual aspecto fundamental?",
+      options: [
+        "O realismo escandinavo é essencialmente prático, focando na predição de decisões; o americano é filosófico e ontológico",
+        "O realismo escandinavo é mais legalista, reconhecendo a força vinculante das normas escritas; o americano a nega",
+        "O realismo escandinavo critica metafisicamente a noção de obrigatoriedade jurídica, negando que normas têm 'validade' num sentido não empírico; o americano foca na predição comportamental",
+        "O realismo americano aceita o direito natural como complemento do positivo; o escandinavo o rejeita completamente"
+      ],
+      correct: 2,
+      feedback: "Hägerström e Olivecrona negavam que 'validade' e 'obrigatoriedade' fossem propriedades reais das normas — são crenças psicossociais. Ross propôs que uma norma 'válida' é simplesmente aquela que os juízes provavelmente aplicarão. O foco é ontológico-filosófico, não apenas preditivo como em Holmes."
+    },
+    {
+      type: "mc",
+      text: "Alf Ross propôs que uma norma é juridicamente válida quando é 'efetivamente seguida pelos juízes como pauta de conduta'. Qual a consequência lógica dessa definição para normas que constam dos códigos mas raramente são aplicadas?",
+      options: [
+        "Essas normas continuam plenamente válidas, pois a validade decorre da promulgação formal, não da aplicação",
+        "Essas normas são válidas apenas parcialmente — conservam vigência textual mas perderam eficácia prática",
+        "Essas normas não são juridicamente válidas no sentido de Ross, pois validade é fenômeno social, não formal",
+        "Essas normas são inválidas somente se tiverem sido expressamente revogadas por outra norma posterior"
+      ],
+      correct: 2,
+      feedback: "Para Ross, validade é um conceito empírico-social: uma norma que os juízes nunca aplicam não é 'válida' no seu sentido realista, mesmo que esteja impressa no código. Isso inverte o positivismo formal: não é a promulgação que cria validade, mas a efetividade no comportamento judicial."
+    },
+    {
+      type: "mc",
+      text: "O realismo jurídico foi criticado por levar ao 'niilismo jurídico'. A que essa crítica se refere?",
+      options: [
+        "A tese realista de que as normas são nulas (nil) até serem confirmadas por um tribunal superior",
+        "A possível conclusão de que, se o direito é apenas comportamento judicial empírico, não há parâmetros normativos para criticar decisões injustas",
+        "A negação realista de que os juízes têm legitimidade para criar direito em qualquer hipótese",
+        "A ideia realista de que todas as normas são igualmente válidas, sem hierarquia entre elas"
+      ],
+      correct: 1,
+      feedback: "Se o 'direito real' é o que os juízes fazem, como criticar normativamente uma decisão injusta? O realismo dissolve a distinção entre ser e dever-ser: sem parâmetro normativo externo, qualquer decisão judicial seria 'direito' pelo simples fato de ser proferida. Essa é a acusação de niilismo."
+    },
+    {
+      type: "mc",
+      text: "O Jurimetria (Jurimetrics), campo que aplica estatística e análise de dados às decisões judiciais, é herdeiro direto de qual pressuposto realista?",
+      options: [
+        "Da tese exegética de que o texto legal determina completamente a decisão judicial",
+        "Da teoria de Savigny de que o direito emana da consciência histórica do povo",
+        "Da premissa realista de que o direito deve ser estudado como fenômeno empírico — predizendo e explicando comportamento judicial, não apenas descrevendo normas",
+        "Da teoria de Kelsen de que o ordenamento jurídico é uma estrutura hierárquica de normas"
+      ],
+      correct: 2,
+      feedback: "A Jurimetria — análise quantitativa de decisões judiciais — realiza o programa realista: em vez de comentar textos, analisa o que os juízes efetivamente fazem, busca padrões e faz previsões. É o herdeiro contemporâneo mais direto do programa empírico do realismo americano."
+    },
+    {
+      type: "mc",
+      text: "Como o realismo jurídico americano compreendia o papel da lógica formal na decisão judicial?",
+      options: [
+        "A lógica formal determina a decisão, sendo o único instrumento racional do juiz",
+        "A lógica formal é irrelevante, devendo ser substituída por intuições morais e sensibilidade social",
+        "A lógica formal é instrumento de justificação posterior da decisão, não o processo pelo qual o juiz efetivamente chega ao resultado",
+        "A lógica formal é usada apenas para questões de direito constitucional, não para o direito comum"
+      ],
+      correct: 2,
+      feedback: "Para os realistas, a justificação silogística é post-hoc rationalization — o juiz decide primeiro (influenciado por intuições, valores, contexto) e depois encontra argumentos lógicos para fundamentar sua conclusão. A lógica legitima, mas não produz a decisão."
+    },
+    {
+      type: "mc",
+      text: "Karl Llewellyn reconhecia que os realistas haviam exagerado ao afirmar que o direito é completamente indeterminado. Em sua obra madura, propôs o conceito de 'craft'. O que esse conceito introduz?",
+      options: [
+        "A ideia de que o direito é artesanato criativo, sem padrões objetivos de correção",
+        "O reconhecimento de que existem práticas e técnicas profissionais compartilhadas pelos juristas que limitam a arbitrariedade judicial e produzem alguma uniformidade",
+        "A proposta de que os juízes devem seguir o precedente como único limite à sua discrição",
+        "A ideia de que o craft é a dimensão estética do direito, envolvendo a forma de redigir decisões"
+      ],
+      correct: 1,
+      feedback: "O 'craft' de Llewellyn — o ofício jurídico, a tradição de práticas profissionais dos juristas — introduz um elemento de estabilidade que o realismo inicial havia subestimado: não é que tudo seja possível, mas que há práticas razoavelmente estáveis que disciplinam a criatividade judicial."
+    },
+    {
+      type: "open",
+      text: "Holmes afirmou que o direito não é lógica, mas experiência. Explique o significado dessa afirmação no contexto do realismo americano e avalie sua utilidade para compreender o funcionamento do Poder Judiciário no Brasil contemporâneo.",
+      gabarito: "O candidato deve explicar que Holmes distinguia a vida real do direito (experiência histórica, social, política, econômica) da sua justificação formal (lógica silogística). Afirmar que o direito é experiência significa que o conteúdo das normas e das decisões é moldado por valores sociais, pressões históricas e escolhas políticas — não por operações dedutivas a partir de princípios abstratos. Aplicado ao Brasil: (1) as decisões do STF frequentemente refletem contextos políticos, composição do tribunal, pressão da opinião pública — elementos extranormativos que a lógica formal não explica; (2) a jurimetria brasileira tem demonstrado que fatores como identidade do relator, matéria em julgamento e contexto político influenciam sensivelmente os resultados; (3) a instabilidade jurisprudencial em matéria tributária e penal ilustra que a norma escrita não determina o resultado de forma previsível. O candidato deve, porém, apontar o limite: afirmar que o direito é pura experiência leva ao niilismo — o judiciário precisa de parâmetros normativos; a experiência sem norma é discricionariedade descontrolada."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 6 — KELSEN / TEORIA PURA DO DIREITO
+// ═══════════════════════════════════════
+{
+  title: "Kelsen — Teoria Pura do Direito",
+  eyebrow: "SIMULADO 07 · TEMA",
+  meta: "10 questões fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      text: "O projeto metodológico central da Teoria Pura do Direito de Kelsen consiste em:",
+      options: [
+        "Unir a ciência jurídica à sociologia para compreender o efeito das normas na vida social",
+        "Descrever o direito como fenômeno histórico, vinculado à evolução das instituições de cada povo",
+        "Purificar a ciência jurídica de elementos extrajurídicos — morais, políticos, sociológicos — para que ela descreva apenas as normas como objeto autônomo",
+        "Fundamentar o direito positivo nos princípios universais da razão prática kantiana"
+      ],
+      correct: 2,
+      feedback: "A 'pureza' kelseniana é metodológica: a ciência do direito deve descrever normas, não avaliar sua justiça (tarefa da ética) nem seu efeito social (tarefa da sociologia). Mesclar esses objetos contamina a ciência jurídica e a torna imprecisa."
+    },
+    {
+      type: "mc",
+      text: "A norma fundamental (Grundnorm) de Kelsen ocupa a posição ápice do ordenamento. Qual é o status ontológico dessa norma na teoria kelseniana?",
+      options: [
+        "É uma norma positiva criada pelo poder constituinte originário da nação",
+        "É uma norma de direito natural que fundamenta a validade de todo o ordenamento positivo",
+        "É uma norma pressuposta (não positiva, não empírica), que o pensamento jurídico assume hipoteticamente para conferir validade ao ordenamento sem regressão infinita",
+        "É a norma constitucional de hierarquia mais alta, criada pelo poder constituinte democraticamente legitimado"
+      ],
+      correct: 2,
+      feedback: "A Grundnorm não é criada — é pressuposta. É um postulado transcendental-lógico: pressupomo-la para tornar possível afirmar que o ordenamento é válido sem cair numa regressão infinita (a norma A vale porque B, B porque C... indefinidamente). Ela é hipótese epistemológica, não norma real."
+    },
+    {
+      type: "mc",
+      text: "Kelsen distinguia entre 'validade' e 'eficácia' de uma norma. Como se articulam esses dois conceitos na sua teoria?",
+      options: [
+        "Validade e eficácia são sinônimos: uma norma só é válida se efetivamente obedecida",
+        "Validade é a pertença ao sistema normativo (criação conforme procedimento e competência); eficácia é a efetiva observância social — condição mínima mas não suficiente para validade",
+        "Eficácia determina a validade: uma norma perde validade automaticamente se não for cumprida por um período razoável",
+        "Validade é conceito moral; eficácia é conceito jurídico — Kelsen usava eficácia, não validade"
+      ],
+      correct: 1,
+      feedback: "Para Kelsen, validade é qualidade normativa: a norma pertence ao ordenamento porque foi criada conforme o procedimento e pela autoridade competente. Eficácia é fato social: o grau em que a norma é seguida. Alguma eficácia global (do ordenamento) é condição sine qua non para que o sistema seja considerado válido, mas a norma individual pode ser válida mesmo sem ser obedecida."
+    },
+    {
+      type: "mc",
+      text: "A teoria kelseniana da interpretação afirma que cada norma constitui uma 'moldura' dentro da qual há várias interpretações possíveis. Quem decide, segundo Kelsen, qual interpretação é correta?",
+      options: [
+        "O jurista científico, mediante análise lógico-sistemática das normas hierarquicamente superiores",
+        "O legislador, mediante interpretação autêntica que é a única juridicamente vinculante",
+        "O órgão aplicador (juiz), que escolhe discricionariamente entre as interpretações possíveis dentro da moldura — essa escolha é ato de vontade, não de conhecimento",
+        "A consciência jurídica da comunidade, que fixa o sentido das normas ao longo do tempo"
+      ],
+      correct: 2,
+      feedback: "A 'teoria da moldura' é central em Kelsen: a ciência jurídica pode apontar as interpretações possíveis (as que cabem na moldura), mas não determinar qual é a correta — isso é escolha do órgão aplicador (ato de vontade política). A interpretação autentica cria direito novo; a científica apenas descreve possibilidades."
+    },
+    {
+      type: "mc",
+      text: "A separação kelseniana entre 'ser' (Sein) e 'dever-ser' (Sollen) é uma aplicação do dualismo metodológico. Qual a consequência dessa separação para a relação entre direito e moral?",
+      options: [
+        "O direito deve conformar-se à moral, pois o dever-ser moral é superior ao dever-ser jurídico",
+        "A validade do direito não depende de sua correspondência com a moral: são dois sistemas normativos distintos, regidos por lógicas próprias, sem subordinação entre si",
+        "A moral é simplesmente o dever-ser social, e o direito é o dever-ser estatal — duas expressões do mesmo fenômeno normativo",
+        "O ser (realidade social) fundamenta o dever-ser jurídico: uma norma é válida se corresponder à realidade que regula"
+      ],
+      correct: 1,
+      feedback: "A tese da separação (Trennungsthese) é o núcleo do positivismo kelseniano: validade jurídica não depende de validade moral. Uma norma pode ser positivamente válida e moralmente reprovável — e continua sendo direito. Isso distingue Kelsen dos jusnaturalistas e dos pós-positivistas (Dworkin, Alexy)."
+    },
+    {
+      type: "mc",
+      text: "No sistema hierárquico de Kelsen (escalonamento normativo — Stufenbau), qual é a relação entre norma superior e norma inferior?",
+      options: [
+        "A norma inferior pode derroga a superior se for mais específica e posterior",
+        "A norma inferior retira sua validade da norma superior, que lhe determina o fundamento de validade e o conteúdo mínimo",
+        "Todas as normas têm a mesma hierarquia, diferindo apenas quanto ao órgão que as produz",
+        "A norma constitucional é a única norma; todas as demais são meras concretizações administrativas"
+      ],
+      correct: 1,
+      feedback: "O Stufenbau é hierárquico: cada norma retira sua validade da norma de nível superior, que estabelece o procedimento de criação (e às vezes o conteúdo) da norma inferior. A Constituição vale porque a Grundnorm a pressupõe como válida; a lei vale porque foi criada conforme a Constituição; o ato administrativo vale porque está em conformidade com a lei."
+    },
+    {
+      type: "mc",
+      text: "Kelsen incluía os contratos privados e as sentenças judiciais na pirâmide normativa. Que consequência isso tem para a compreensão da sentença judicial?",
+      options: [
+        "A sentença judicial não é norma — é apenas ato de conhecimento do direito já existente",
+        "A sentença judicial é norma individual que concretiza a norma geral, criando direito para o caso concreto",
+        "Os contratos são fontes primárias do direito, superiores às leis em matéria privada",
+        "A sentença judicial é idêntica à lei, pois ambas expressam a vontade do Estado"
+      ],
+      correct: 1,
+      feedback: "No Stufenbau de Kelsen, a sentença é norma jurídica individual — concretiza a norma geral (lei) para um caso específico. Isso dissolve a dicotomia criação/aplicação: todo ato jurídico é simultaneamente aplicação de norma superior e criação de norma inferior."
+    },
+    {
+      type: "mc",
+      text: "Qual é a posição de Kelsen em relação ao direito internacional em relação ao direito nacional?",
+      options: [
+        "Kelsen era dualista: direito internacional e nacional são sistemas separados, sem hierarquia entre si",
+        "Kelsen era monista com primado do direito nacional: o direito internacional só vale porque o Estado o reconhece",
+        "Kelsen defendia o monismo com primado do direito internacional: a ordem jurídica mundial é superior à estatal, retirando dela sua validade",
+        "Kelsen rejeitava o direito internacional por considerá-lo primitivo e não positivado adequadamente"
+      ],
+      correct: 2,
+      feedback: "Kelsen era monista e, em sua posição mais desenvolvida, optou pelo primado do direito internacional: todo o sistema jurídico forma uma unidade lógica, e a ordem internacional é o nível superior da pirâmide, da qual os ordenamentos nacionais retiram sua validade formal."
+    },
+    {
+      type: "mc",
+      text: "A teoria kelseniana da sanção é central para definir o direito. Para Kelsen, o que torna uma norma jurídica diferente de outros tipos de norma social?",
+      options: [
+        "A norma jurídica é criada pelo Estado e publicada em veículo oficial",
+        "A norma jurídica é reforçada pelo hábito de obediência popular, diferentemente das normas morais",
+        "A norma jurídica prescreve sanção coercitiva (uso legítimo da força) como consequência do ilícito — é norma que regula o uso da força organizada",
+        "A norma jurídica deriva de uma autoridade divina ou natural que lhe confere obrigatoriedade superior"
+      ],
+      correct: 2,
+      feedback: "Para Kelsen, a especificidade do direito está na coerção: a norma jurídica é aquela que, em caso de conduta contrária ao prescrito, autoriza o uso da força organizada (sanção). O direito regula sua própria aplicação coercitiva — ao contrário da moral, que não dispõe de mecanismo coercitivo institucionalizado."
+    },
+    {
+      type: "mc",
+      text: "A Teoria Pura do Direito de Kelsen foi criticada como 'positivismo puro que legitima qualquer regime'. Qual é a resposta kelseniana mais adequada a essa crítica?",
+      options: [
+        "Kelsen aceitava parcialmente a crítica, pois reconhecia que o positivismo admite qualquer conteúdo normativo como válido",
+        "Kelsen negava que a Teoria Pura implique obrigação moral de obedecer ao direito — descrever que uma norma é válida não significa prescrever sua obediência ou aprovar seu conteúdo",
+        "Kelsen propunha que a Grundnorm incorporasse princípios morais mínimos para evitar que regimes injustos fossem juridicamente válidos",
+        "A Teoria Pura era científica, não política — Kelsen pessoalmente nunca se manifestou sobre regimes totalitários"
+      ],
+      correct: 1,
+      feedback: "A resposta kelseniana clássica é a separação descritivo/prescritivo: a ciência jurídica descreve que uma norma é válida (pertence ao ordenamento); isso não implica que ela deva ser obedecida moralmente ou aprovada politicamente. Validade jurídica e obrigação moral são questões distintas — criticar o regime é possível a partir de parâmetros morais externos ao direito."
+    },
+    {
+      type: "open",
+      text: "Após o fim da Segunda Guerra Mundial e os julgamentos de Nuremberg, Gustav Radbruch propôs que lei positiva extremamente injusta perde sua validade jurídica (Fórmula de Radbruch). Kelsen, por sua vez, manteria a validade das normas nazistas como direito positivo, distinguindo validade jurídica de obrigação moral. Discuta qual das posições é mais adequada para lidar juridicamente com regimes que usam o direito como instrumento de barbárie.",
+      gabarito: "O candidato deve apresentar ambas as posições: (1) Radbruch: depois do nazismo, admitiu que lei positiva injusta 'em grau insuportável' perde sua validade jurídica — a fórmula serve para não repetir o erro positivista de obediência cega ao direito legal. Fundamento: o direito tem uma pretensão intrínseca de justiça; quando a viola radicalmente, perde sua qualidade jurídica; (2) Kelsen: as leis nazistas eram direito positivo válido — foram criadas conforme procedimento formal. A questão moral (obediência, legitimidade) é separada da questão jurídica (validade). Punir nazistas exigiria novo direito, não a negação retroativa da validade das normas. A crítica ao nazismo deve ser moral e política, não científico-jurídica. Avaliação crítica: a fórmula de Radbruch corre risco de abrir a porta para juízes afastarem normas com as quais discordam sob pretexto de 'injustiça extrema'; a posição kelseniana, porém, parece moralmente insatisfatória ao 'legalizar' o genocídio. A solução contemporânea do direito internacional é híbrida: reconhece que certos crimes constituem violações de normas suprapositivas (ius cogens), conjugando elementos de ambas as perspectivas."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 7 — MISTO I
+// ═══════════════════════════════════════
+{
+  title: "Simulado Misto I",
+  eyebrow: "SIMULADO 08 · MISTO",
+  meta: "Todos os temas · 10 fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      topic: "Exegese",
+      text: "A Escola da Exegese e a Jurisprudência dos Conceitos compartilham um pressuposto metodológico central. Qual?",
+      options: [
+        "Ambas reconhecem o papel criativo do juiz como colegislador",
+        "Ambas rejeitam a relevância do texto normativo em favor dos interesses sociais",
+        "Ambas operam de modo fechado e formal, sem recurso a elementos extrajurídicos como fins sociais ou valores materiais",
+        "Ambas são variantes do positivismo sociológico, baseando o direito na eficácia das normas"
+      ],
+      correct: 2,
+      feedback: "Exegese (França, início do séc. XIX) e Jurisprudência dos Conceitos (Alemanha, meados do séc. XIX) partilham o formalismo: naquela, pela fidelidade ao texto legal; nesta, pela dedução lógica de conceitos. Ambas excluem fatores teleológicos, sociais e valorativos da interpretação."
+    },
+    {
+      type: "mc",
+      topic: "Savigny",
+      text: "Savigny e Ehrlich (Direito Livre) divergem fundamentalmente quanto ao papel do Estado no direito. Como cada um o concebe?",
+      options: [
+        "Savigny atribui ao Estado o monopólio da criação jurídica; Ehrlich o vê como uma das muitas fontes",
+        "Savigny reconhece que o direito emana principalmente do povo e de sua história, sendo o Estado apenas um dos canais de expressão; Ehrlich vai além, identificando direito vivo em associações sociais que prescinde inteiramente do Estado",
+        "Savigny e Ehrlich são idênticos nesse ponto — ambos negam que o Estado cria direito",
+        "Ehrlich é mais estatista que Savigny, pois exige que o direito vivo seja reconhecido pelo Estado para ter validade"
+      ],
+      correct: 1,
+      feedback: "Savigny via o Estado como um dos instrumentos de expressão do Volksgeist, sem monopólio. Ehrlich radicalizou: o 'direito vivo' opera em associações informais (família, empresa, grupo social) independentemente de qualquer reconhecimento estatal — o Estado é uma das fontes, não a principal."
+    },
+    {
+      type: "mc",
+      topic: "Kelsen",
+      text: "Para Kelsen, o conflito entre normas do mesmo nível hierárquico (antinomia) resolve-se por qual princípio?",
+      options: [
+        "A norma mais justa prevalece, cabendo ao juiz determinar qual norma melhor realiza os valores constitucionais",
+        "A norma específica sempre prevalece sobre a geral, por força do princípio da especialidade",
+        "Kelsen reconhecia que o sistema formal não tem resposta automática para antinomias — o órgão aplicador escolhe dentro da moldura normativa, sendo possíveis os critérios cronológico, hierárquico e especialidade, mas sem solução lógica automática",
+        "A norma mais antiga prevalece por respeito à tradição legislativa do ordenamento"
+      ],
+      correct: 2,
+      feedback: "Kelsen reconhecia que antinomias não são resolvidas logicamente pelo sistema: são os metaprincípios (lex posterior, lex specialis, lex superior) que orientam a escolha, mas eles mesmos podem conflitar. O órgão aplicador escolhe — exercício de vontade, não de lógica."
+    },
+    {
+      type: "mc",
+      topic: "Jurisprudência dos Interesses",
+      text: "Um juiz, ao aplicar norma de contratos, identifica que o legislador quis proteger o aderente hipossuficiente. Ao deparar com cláusula abusiva não prevista em lei, o juiz a nulifica com base na mesma ratio protetiva. Este raciocínio corresponde a qual método?",
+      options: [
+        "Interpretação gramatical da Escola da Exegese, pois o juiz segue o texto literal",
+        "Método sistemático de Savigny, que interpreta a norma em relação ao instituto ao qual pertence",
+        "Analogia de interesses da Jurisprudência dos Interesses, pois o juiz aplica a mesma valoração do legislador a um caso não previsto",
+        "Direito livre de Kantorowicz, pois o juiz cria norma nova à margem do texto legal"
+      ],
+      correct: 2,
+      feedback: "O raciocínio é típico da Jurisprudência dos Interesses: identificar a avaliação valorativa que o legislador fez dos interesses em conflito (proteção do aderente) e aplicá-la analogicamente a caso não previsto pela mesma ratio — não por semelhança textual, mas por equivalência de interesses."
+    },
+    {
+      type: "mc",
+      topic: "Realismo",
+      text: "Holmes afirmou que 'um dólar a mais nos lucros corporativos pode fazer mais pelo direito do que uma biblioteca de princípios'. Que crítica epistemológica isso expressa?",
+      options: [
+        "A crítica de que o direito deve ser subordinado aos interesses econômicos das corporações",
+        "A crítica de que o desenvolvimento econômico depende da reforma do direito processual",
+        "A crítica ao idealismo jurídico: o direito é moldado por forças econômicas e sociais concretas, não por princípios abstratos; compreendê-lo exige empirismo, não especulação filosófica",
+        "A defesa de que o direito comercial deve ter primazia sobre os demais ramos do ordenamento"
+      ],
+      correct: 2,
+      feedback: "A frase sintetiza o empirismo realista: o direito real é aquele moldado pelas forças sociais e econômicas — não pelas abstrações dos tratadistas. Para entender e prever o direito, é preciso estudar o contexto concreto, não decorar princípios formais."
+    },
+    {
+      type: "mc",
+      topic: "Exegese vs Savigny",
+      text: "Qual a diferença fundamental entre a Escola da Exegese e a Escola Histórica de Savigny quanto à relação entre direito e tempo?",
+      options: [
+        "A Exegese trata o direito como produto histórico em constante evolução; Savigny o congela no momento da codificação",
+        "Savigny via o direito como processo histórico orgânico que evolui com o povo; a Exegese congelava o direito no momento da codificação, privilegiando a vontade do legislador histórico",
+        "Ambas tinham idêntica concepção temporal do direito — a diferença está apenas no método de interpretação",
+        "A Exegese era mais histórica que Savigny, pois sempre buscava a vontade original do legislador como dado histórico"
+      ],
+      correct: 1,
+      feedback: "Savigny entendia o direito como processo vivo, em constante mutação com a consciência do povo — a historicidade é abertura ao devir. A Exegese, paradoxalmente, usava o argumento histórico de outro modo: fixava o sentido da norma na intenção do legislador de 1804, congelando o direito naquele momento."
+    },
+    {
+      type: "mc",
+      topic: "Kelsen vs Realismo",
+      text: "Kelsen e os realistas americanos concordavam em qual ponto, apesar de divergirem profundamente em outros?",
+      options: [
+        "Ambos rejeitavam o jusnaturalismo e o direito como expressão de valores morais objetivos",
+        "Ambos defendiam que a norma constitucional é superior às leis infraconstitucionais",
+        "Ambos propunham uma ciência jurídica baseada em análise empírica do comportamento dos juízes",
+        "Ambos reconheciam o papel criativo do juiz como produtor de normas individuais"
+      ],
+      correct: 0,
+      feedback: "Kelsen e os realistas convergiam no antimoralismo: ambos rejeitavam o direito natural e a derivação do direito a partir de valores morais objetivos. Divergiam radicalmente no método: Kelsen era normativista (descrever normas); os realistas eram empiristas (estudar comportamento judicial)."
+    },
+    {
+      type: "mc",
+      topic: "Direito Livre vs Interesses",
+      text: "Um juiz, diante de norma vigente que considera injusta para o caso, a afasta e decide com base em sua percepção da consciência jurídica da comunidade. Essa atitude é compatível com qual corrente?",
+      options: [
+        "Jurisprudência dos Interesses de Heck, pois o juiz considerou os interesses em conflito",
+        "Positivismo kelseniano, pois o juiz aplicou o direito dentro da moldura normativa",
+        "Movimento do Direito Livre de Kantorowicz, pois o juiz transcendeu a lei positiva em nome do direito vivo",
+        "Escola Histórica de Savigny, pois o juiz recorreu ao Volksgeist para resolver o caso"
+      ],
+      correct: 2,
+      feedback: "Afastar a lei vigente por razão de justiça é a proposta radical do Movimento do Direito Livre — incompatível com Heck (que respeita a lei), com Kelsen (que não admite afastamento por razão moral) e com Savigny (que valorizava o costume, não a consciência individual do juiz)."
+    },
+    {
+      type: "mc",
+      topic: "Pandectismo",
+      text: "O BGB alemão de 1900 possui uma Parte Geral que abstrai conceitos aplicáveis a todo o direito privado. Qual escola influenciou mais diretamente essa estrutura?",
+      options: [
+        "A Escola da Exegese francesa, que organizava o Código Napoleônico em matérias específicas",
+        "O historicismo de Savigny, que reunia os institutos jurídicos segundo sua origem histórica",
+        "O Pandectismo (Jurisprudência dos Conceitos), que construía conceitos gerais aplicáveis dedutivamente a casos específicos",
+        "A Jurisprudência dos Interesses, que organizou o BGB em torno dos conflitos sociais mais frequentes"
+      ],
+      correct: 2,
+      feedback: "A Parte Geral do BGB é herança direta do Pandectismo: negócio jurídico, capacidade, representação, prescrição — conceitos abstratos que estruturam todo o direito privado — são produto da Begriffsjurisprudenz, sistematizada especialmente por Windscheid e Savigny."
+    },
+    {
+      type: "mc",
+      topic: "Geral",
+      text: "Qual das seguintes proposições seria aceita por TODAS as escolas estudadas neste simulado?",
+      options: [
+        "O juiz tem obrigação de criar direito novo quando a lei é insuficiente",
+        "O direito é um fenômeno exclusivamente estatal, sem relação com fatos sociais ou valores",
+        "O texto normativo positivo existe como objeto da ciência jurídica e da prática judicial, devendo ser interpretado de alguma forma",
+        "O direito natural é parâmetro superior ao direito positivo e deve guiar a interpretação"
+      ],
+      correct: 2,
+      feedback: "Esta é a única proposição compatível com TODAS as escolas: desde a Exegese (que adora o texto), passando por Savigny (que o historiciza), Kelsen (que o formaliza), Heck (que o interpreta teleologicamente) e o realismo (que estuda como os juízes o aplicam) — todos reconhecem que existe um corpus de textos normativos como objeto de sua prática ou teoria."
+    },
+    {
+      type: "open",
+      text: "Faça uma comparação entre os seguintes pares de correntes quanto ao papel do juiz: (a) Escola da Exegese vs. Movimento do Direito Livre; (b) Jurisprudência dos Conceitos vs. Jurisprudência dos Interesses. Identifique em cada par qual concepção de juiz é mais compatível com o Estado Constitucional Democrático contemporâneo.",
+      gabarito: "Par (a): A Exegese reduz o juiz a autômato — 'boca da lei', sem criatividade, em nome da segurança jurídica e da separação de poderes. O Direito Livre liberta o juiz ao extremo — pode afastar a lei por razões de justiça, criando risco de arbítrio e violando a separação de poderes no sentido democrático. O Estado Constitucional contemporâneo rejeita ambos os extremos: o juiz cria direito (especialmente ao aplicar princípios e cláusulas abertas), mas dentro de limites constitucionais e com dever de fundamentação racional e controlável. Par (b): A Jurisprudência dos Conceitos transforma o juiz em lógico que deduz resultados de conceitos — ignora que o direito serve a fins sociais. A Jurisprudência dos Interesses torna o juiz um avaliador de interesses concretos, vinculado ao sistema normativo mas atento aos fins. O Estado Constitucional contemporâneo é mais próximo da segunda: o juiz pondera princípios e interesses (Alexy), mas sempre com fundamentação normativa controlável, não por livre criação."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 8 — MISTO II
+// ═══════════════════════════════════════
+{
+  title: "Simulado Misto II",
+  eyebrow: "SIMULADO 09 · MISTO",
+  meta: "Todos os temas · 10 fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      topic: "Savigny vs Conceitos",
+      text: "A Jurisprudência dos Conceitos é frequentemente apresentada como herdeira da Escola Histórica de Savigny. Em que aspecto crucial ela ROMPE com o legado savigniano?",
+      options: [
+        "A Begriffsjurisprudenz adota o direito natural como fundamento, rejeitando o historicismo",
+        "A Jurisprudência dos Conceitos substitui a dimensão histórica viva do direito por uma lógica atemporal de conceitos, transformando o projeto histórico em sistema formal fechado",
+        "A Begriffsjurisprudenz rejeita o direito romano como fonte, enquanto Savigny o valorizava",
+        "A Jurisprudência dos Conceitos retorna ao legicentrismo da Exegese, que Savigny havia criticado"
+      ],
+      correct: 1,
+      feedback: "A grande ruptura: Savigny via o direito como processo histórico vivo. A Jurisprudência dos Conceitos, ao construir um sistema lógico-dedutivo de conceitos abstratos, 'congelou' o projeto savigniano — transformando a historicidade em estrutura formal e perdendo a dimensão evolutiva."
+    },
+    {
+      type: "mc",
+      topic: "Kelsen",
+      text: "A teoria da sanção em Kelsen e o conceito de 'direito como previsão de decisões judiciais' de Holmes — qual é a diferença fundamental entre as duas concepções?",
+      options: [
+        "Holmes analisa o direito do ponto de vista do juiz; Kelsen analisa do ponto de vista do legislador",
+        "Kelsen define o direito por sua estrutura normativa coercitiva (dever-ser); Holmes o define por sua função preditiva (será) — uma é normativa, a outra é empírico-comportamental",
+        "Kelsen inclui a sanção como elemento essencial; Holmes nega que a sanção seja relevante para o direito",
+        "Ambas as concepções são equivalentes — diferem apenas na terminologia utilizada"
+      ],
+      correct: 1,
+      feedback: "Kelsen define direito no plano normativo: é o sistema de normas que regulam o uso da coerção. Holmes o define no plano empírico: é a previsão do comportamento judicial. São planos distintos — dever-ser vs. ser — que Kelsen deliberadamente separava como pré-requisito de sua 'pureza' metodológica."
+    },
+    {
+      type: "mc",
+      topic: "Exegese",
+      text: "Um magistrado interpreta o artigo 1.228 do Código Civil Brasileiro (função social da propriedade) de modo a limitar o direito de propriedade de um latifundiário em favor de comunidade assentada. Qual escola aprovaria metodologicamente essa decisão?",
+      options: [
+        "A Escola da Exegese, pois o artigo está expressamente no Código",
+        "A Escola da Exegese rejeitaria: a função social é cláusula aberta que obriga o juiz a valorar externamente ao texto puro",
+        "O Positivismo kelseniano, pois a norma constitucional prevê a função social e a decisão está dentro da moldura",
+        "Apenas o Movimento do Direito Livre aprovaria, pois os demais exigem literalidade"
+      ],
+      correct: 1,
+      feedback: "A Exegese exigiria interpretação literal/histórica: se o Código Napoleon de 1804 protegia a propriedade sem restrições, o exegeta buscaria a vontade do legislador histórico (que no caso brasileiro de 1916 não previa função social). A cláusula aberta da função social exige valoração extratextual, incompatível com o método exegético."
+    },
+    {
+      type: "mc",
+      topic: "Realismo",
+      text: "O fenômeno das 'decisões diferentes para casos semelhantes' nos tribunais é frequentemente citado pelos realistas. Qual implicação epistemológica essa constatação tem para a teoria do direito?",
+      options: [
+        "Prova que o sistema jurídico é internamente incoerente e deve ser reformado pelo legislador",
+        "Demonstra que os juízes são corruptos e que o sistema precisa de maior controle externo",
+        "Evidencia que fatores não jurídicos (personalidade, contexto, valores pessoais) influenciam as decisões, comprometendo a tese formalista de determinação da norma",
+        "Confirma a teoria kelseniana da moldura: há várias interpretações corretas dentro de um espectro"
+      ],
+      correct: 2,
+      feedback: "Para os realistas, a inconsistência de resultados entre casos semelhantes é prova empírica de que a norma não determina a decisão: se determinasse, casos iguais teriam soluções iguais. Outros fatores entram — e isso refuta o formalismo que pretendia a decisão como produto lógico da norma."
+    },
+    {
+      type: "mc",
+      topic: "Direito Livre",
+      text: "Ehrlich distinguia entre normas de decisão (Entscheidungsnormen) e normas de conduta (Rechtsnormen). Qual a diferença e o que ela implica para a sociologia do direito?",
+      options: [
+        "Normas de decisão regulam os órgãos estatais; normas de conduta regulam os cidadãos — distinção típica do direito administrativo",
+        "As normas de decisão são usadas pelos tribunais para resolver litígios; as normas de conduta são as que efetivamente orientam o comportamento cotidiano das pessoas nas associações — estas são o 'direito vivo', enquanto aquelas são apenas uma fração do fenômeno jurídico",
+        "Normas de conduta são superiores hierarquicamente porque expressam a vontade direta do povo",
+        "A distinção de Ehrlich é equivalente à de Kelsen entre normas primárias e secundárias"
+      ],
+      correct: 1,
+      feedback: "A distinção de Ehrlich é crucial para a sociologia jurídica: o direito que os tribunais usam para decidir (normas de decisão) é apenas um subconjunto do fenômeno jurídico. O 'direito vivo' — normas de conduta — opera silenciosamente nas famílias, empresas e comunidades sem jamais chegar a um tribunal."
+    },
+    {
+      type: "mc",
+      topic: "Historicismo",
+      text: "No método de Savigny, o elemento 'sistemático' de interpretação refere-se a:",
+      options: [
+        "A busca pela origem histórica da norma para determinar seu sentido original",
+        "A análise da norma em relação ao conjunto do ordenamento jurídico, identificando sua coerência com as demais normas",
+        "O exame dos debates parlamentares que precederam a promulgação da lei",
+        "A comparação da norma com textos jurídicos de outros países para ampliar sua interpretação"
+      ],
+      correct: 1,
+      feedback: "O elemento sistemático de Savigny é a análise da norma em relação ao todo do ordenamento: como ela se articula com os demais dispositivos, quais são suas conexões lógicas com outras normas do mesmo instituto e do sistema geral — é relação sincrônica, diferente do elemento histórico, que é diacrônico."
+    },
+    {
+      type: "mc",
+      topic: "Kelsen",
+      text: "A Teoria Pura do Direito recusa caracterizar as normas jurídicas como 'imperativas' (ordens). Qual é a estrutura normativa que Kelsen propõe como mais adequada?",
+      options: [
+        "A norma jurídica é uma permissão: autoriza condutas que de outro modo seriam proibidas",
+        "A norma jurídica é uma proposição condicional: 'se A (condição), deve ser S (sanção)' — prescrevendo a sanção ao órgão, não um comportamento ao sujeito",
+        "A norma jurídica é um imperativo categórico dirigido à consciência do cidadão",
+        "A norma jurídica é uma descrição de fatos sociais regularmente repetidos"
+      ],
+      correct: 1,
+      feedback: "Kelsen reformulou a estrutura da norma: em vez de 'proíbe-se matar' (imperativo), a norma é 'se alguém matar, deve ser aplicada a pena X'. O destinatário primário é o órgão que deve aplicar a sanção, não o cidadão — o que articula o direito como sistema de autorização de força."
+    },
+    {
+      type: "mc",
+      topic: "Jurisprudência dos Interesses",
+      text: "A Jurisprudência dos Interesses é frequentemente considerada precursora do método teleológico de interpretação. Qual é o elemento teleológico central que ela introduz na hermenêutica?",
+      options: [
+        "A referência à finalidade última do direito, que seria a paz social universal",
+        "A identificação dos fins e interesses concretos que a norma visa proteger, como critério decisivo para compreender seu sentido e alcance",
+        "A consulta às decisões dos tribunais como expressão dos fins que o direito persegue na prática",
+        "A incorporação de valores morais extrajurídicos como finalidade intrínseca de toda norma"
+      ],
+      correct: 1,
+      feedback: "O elemento teleológico introduzido pela Jurisprudência dos Interesses é a reconstrução dos fins normativos: ao interpretar, o juiz pergunta 'quais interesses o legislador quis proteger?' — essa pergunta pelo fim da norma é a essência do método teleológico, diferente da pergunta pela vontade histórica (método histórico) ou pela lógica conceitual (método sistemático-formal)."
+    },
+    {
+      type: "mc",
+      topic: "Realismo Escandinavo",
+      text: "Karl Olivecrona afirmava que a 'obrigatoriedade' do direito é uma 'ilusão psicológica'. O que essa tese propõe?",
+      options: [
+        "Que as normas jurídicas não produzem efeitos reais, sendo apenas declarações simbólicas",
+        "Que a crença de que o direito obriga não tem fundamento objetivo — é uma crença psicossocial funcionalmente útil para manter a ordem, mas sem referente ontológico independente",
+        "Que o direito obriga apenas os cidadãos que psicologicamente aceitam a autoridade do Estado",
+        "Que a obrigação jurídica é inferior à obrigação moral, pois esta tem fundamento racional objetivo"
+      ],
+      correct: 1,
+      feedback: "Olivecrona desmistificou a 'obrigatoriedade': não há entidade chamada 'obrigação jurídica' com existência independente — há apenas fatos psicossociais (crenças, hábitos, pressão social) que levam as pessoas a agir como se o direito as obrigasse. O direito opera por mecanismo psicológico, não por força metafísica."
+    },
+    {
+      type: "mc",
+      topic: "Comparação Geral",
+      text: "Qual corrente oferece o critério mais explícito para a solução de lacunas, ao mesmo tempo mantendo o juiz vinculado ao sistema normativo existente?",
+      options: [
+        "A Escola da Exegese, que nega a existência de lacunas",
+        "O Movimento do Direito Livre, que autoriza o juiz a afastar a lei",
+        "A Jurisprudência dos Interesses, que fornece o critério da analogia de interesses dentro dos limites da avaliação legislativa",
+        "A Teoria Pura de Kelsen, que delega a escolha inteiramente ao órgão aplicador"
+      ],
+      correct: 2,
+      feedback: "A Jurisprudência dos Interesses é a corrente mais equilíbrada no tratamento de lacunas: reconhece que existem, fornece um critério material para preenchê-las (analogia de interesses — mesma constelação valorativa), mas mantém o juiz vinculado à lógica normativa que o legislador estabeleceu — sem liberdade absoluta (como no Direito Livre) nem moldura vazia (como em Kelsen)."
+    },
+    {
+      type: "open",
+      text: "A hermenêutica constitucional contemporânea brasileira — especialmente a do STF — utiliza os métodos da ponderação de princípios e da proporcionalidade. Identifique as raízes históricas desses métodos nas escolas estudadas e avalie em que medida o STF superou, absorveu ou distorceu as tradições da Jurisprudência dos Interesses e do Realismo Jurídico.",
+      gabarito: "O candidato deve identificar: (1) Raízes na Jurisprudência dos Interesses: a ponderação descende da avaliação de interesses em conflito de Heck — o STF pondera princípios constitucionais que representam interesses fundamentais; o método de identificar qual interesse merece precedência num caso concreto é estruturalmente o mesmo; (2) Raízes no Realismo: a consciência de que o STF opera com discricionariedade, não como máquina lógica, é realista; a análise empírica das decisões do STF (jurimetria constitucional) revela padrões extranormativos — composição do tribunal, pressão política, momento histórico; (3) Superação/absorção: a proporcionalidade (Alexy) formaliza a ponderação em etapas controláveis (adequação, necessidade, proporcionalidade em sentido estrito), tentando racionalizar o que Heck deixava mais intuitivo; (4) Possível distorção: críticos (Streck, Eros Grau) argumentam que o STF usa a ponderação como álibi para decisões políticas disfarçadas de técnica jurídica — realizando, inadvertidamente, o programa do Direito Livre sem o admitir. O candidato deve identificar o risco de 'pan-principialismo' que dissolve a força vinculante do texto constitucional."
+    }
+  ]
+},
+
+// ═══════════════════════════════════════
+// 9 — MISTO III
+// ═══════════════════════════════════════
+{
+  title: "Simulado Misto III",
+  eyebrow: "SIMULADO 10 · MISTO",
+  meta: "Todos os temas · 10 fechadas + 1 discursiva",
+  questions: [
+    {
+      type: "mc",
+      topic: "Kelsen vs Exegese",
+      text: "A Escola da Exegese e o positivismo kelseniano têm pontos em comum, mas divergem radicalmente em qual questão?",
+      options: [
+        "A Exegese aceita o direito natural; Kelsen o rejeita completamente",
+        "A Exegese buscava a vontade do legislador como critério interpretativo; Kelsen reconhecia que a interpretação é um ato de vontade do órgão aplicador, não de descoberta da vontade do legislador",
+        "Kelsen era legicentrsta como a Exegese; a diferença é que Kelsen incluía também a constituição como fonte",
+        "A Exegese trabalhava com um sistema de normas hierarquizadas; Kelsen com um sistema plano"
+      ],
+      correct: 1,
+      feedback: "Ambos são positivistas e rejeitam o jusnaturalismo. A divergência crucial está na interpretação: a Exegese acreditava que a vontade do legislador determinava o sentido da norma. Kelsen negou isso: a interpretação é ato de vontade do aplicador — não há 'sentido correto' a ser descoberto, mas escolhas dentro da moldura."
+    },
+    {
+      type: "mc",
+      topic: "Historicismo",
+      text: "Savigny argumentava que a ciência jurídica alemã do início do século XIX não estava apta a realizar uma codificação. Esse argumento tem qual pressuposto epistemológico?",
+      options: [
+        "A codificação exige unanimidade política entre os Estados alemães, condição que não existia em 1814",
+        "Só é possível codificar quando a ciência jurídica tiver sistematizado suficientemente o material histórico do direito do povo — condição que a ciência alemã ainda não havia atingido",
+        "A codificação é processo histórico inevitável, mas só pode ocorrer após uma revolução política como a francesa",
+        "O direito romano deve ser completamente depurado do ordenamento antes que qualquer código possa ser elaborado"
+      ],
+      correct: 1,
+      feedback: "Para Savigny, a codificação pressupõe que os juristas (a ciência do direito) tenham já sistematizado e compreendido o material histórico-jurídico do povo. Sem essa sistematização prévia, o código seria obra arbitrária — a ciência ainda estava em formação em 1814, tornando a codificação precipitada e inadequada."
+    },
+    {
+      type: "mc",
+      topic: "Realismo",
+      text: "O programa realista de Llewellyn para a 'ciência jurídica' propunha que ela deveria:",
+      options: [
+        "Descrever normas formalmente válidas, organizando-as em sistema hierárquico",
+        "Buscar os princípios morais universais que fundamentam o direito positivo",
+        "Estudar empiricamente o comportamento dos tribunais, identificando padrões nas decisões reais para formular predições",
+        "Interpretar as leis conforme os fins que o legislador histórico quis alcançar"
+      ],
+      correct: 2,
+      feedback: "Llewellyn era empírico: a ciência jurídica deve observar o que os tribunais realmente fazem, identificar regularidades e formular predições — como qualquer ciência social empírica. Não descrever normas (Kelsen), não buscar valores (jusnaturalismo), não reconstruir fins (Heck) — mas observar fatos judiciais."
+    },
+    {
+      type: "mc",
+      topic: "Direito Livre",
+      text: "Por que o Movimento do Direito Livre foi historicamente importante, apesar das críticas que recebeu?",
+      options: [
+        "Porque produziu um código jurídico que incorporou os costumes vivos da população alemã",
+        "Porque revelou — com radicalismo excessivo — algo que as correntes formalistas ocultavam: o papel inevitável da criatividade judicial e dos elementos não jurídicos nas decisões",
+        "Porque criou um método interpretativo equilibrado, adotado posteriormente por Kelsen em sua Teoria Pura",
+        "Porque demonstrou que a lei positiva é sempre justa quando aplicada com sensibilidade social"
+      ],
+      correct: 1,
+      feedback: "A contribuição permanente do Direito Livre foi diagnóstica: mesmo que sua prescrição (liberdade judicial total) seja inaceitável, seu diagnóstico estava correto — o juiz não é autômato, os elementos não jurídicos influenciam as decisões. Esse diagnóstico foi absorvido (de forma controlada) pela hermenêutica contemporânea."
+    },
+    {
+      type: "mc",
+      topic: "Comparação",
+      text: "Qual corrente é a ÚNICA entre as estudadas que explicitamente propõe um sistema jurídico sem lacunas, por princípio metodológico?",
+      options: [
+        "A Jurisprudência dos Interesses, que fornece critérios para preencher qualquer lacuna",
+        "A Escola da Exegese, que pressupõe a completude do ordenamento codificado",
+        "O Realismo Jurídico, que considera que os juízes sempre produzem uma decisão — portanto o sistema nunca tem lacunas",
+        "O historicismo de Savigny, pois o costume sempre oferece solução"
+      ],
+      correct: 1,
+      feedback: "A Exegese é a única corrente que afirma metodologicamente a plenitude do ordenamento como pressuposto: o Código é completo e o juiz sempre encontra a solução no texto. As demais admitem lacunas de formas distintas — Kelsen (moldura), Heck (analogia de interesses), Direito Livre (criação judicial), realismo (discrição judicial)."
+    },
+    {
+      type: "mc",
+      topic: "Kelsen",
+      text: "Para Kelsen, a diferença entre uma ordem de um bandido ('seu dinheiro ou sua vida') e uma ordem do Estado ('pague o imposto ou vai preso') é de qual natureza?",
+      options: [
+        "É diferença moral: a ordem estatal é justa, a do bandido é injusta",
+        "É diferença empírica: a ordem estatal é mais efetiva porque o Estado tem mais força",
+        "É diferença normativa: a ordem estatal é juridicamente válida porque deriva de normas competentes dentro de um sistema coercitivo organizado segundo a Grundnorm; a do bandido não pertence a esse sistema",
+        "Não há diferença juridicamente relevante entre as duas ordens — ambas são coercitivas"
+      ],
+      correct: 2,
+      feedback: "Kelsen respondia ao problema de Hart com a Grundnorm: a diferença não é moral nem apenas empírica, mas normativa-sistêmica. A ordem do fisco é válida porque pertence a um sistema coercitivo organizado que pressupomos como válido (via Grundnorm). O bandido opera fora desse sistema — sua coerção é fato, não norma jurídica."
+    },
+    {
+      type: "mc",
+      topic: "Jurisprudência dos Conceitos",
+      text: "Um jurista pandectista conclui que 'a responsabilidade civil por fato de terceiro é caso especial de responsabilidade objetiva, que por sua vez é subespécie de obrigação extracontratual'. Essa conclusão é resultado de qual operação metodológica?",
+      options: [
+        "Interpretação histórica: o jurista reconstruiu a evolução do instituto para determinar seu conteúdo atual",
+        "Ponderação de interesses: o jurista avaliou quais interesses o instituto protege e os hierarquizou",
+        "Genealogia conceitual: o jurista derivou o conceito específico a partir do conceito mais geral, seguindo a hierarquia lógica dos institutos",
+        "Interpretação sistemática de Savigny: o jurista relacionou o instituto com os demais do ordenamento"
+      ],
+      correct: 2,
+      feedback: "A operação é tipicamente pandectista — genealogia conceitual à maneira de Puchta: um conceito geral (obrigação extracontratual) gera subconceito (responsabilidade objetiva) que gera subconceito ainda mais específico (responsabilidade por terceiro). A lógica é dedutiva, não histórica nem teleológica."
+    },
+    {
+      type: "mc",
+      topic: "Comparação Geral",
+      text: "Considerando todas as escolas estudadas, qual sequência histórica aproximada reflete a ordem de surgimento das principais correntes?",
+      options: [
+        "Kelsen → Exegese → Savigny → Realismo → Conceitos → Interesses → Direito Livre",
+        "Savigny → Realismo → Exegese → Kelsen → Conceitos → Interesses → Direito Livre",
+        "Exegese → Savigny → Conceitos → Interesses/Direito Livre → Realismo → Kelsen",
+        "Conceitos → Exegese → Interesses → Savigny → Kelsen → Realismo → Direito Livre"
+      ],
+      correct: 2,
+      feedback: "A sequência aproximada: Exegese (pós-1804), Savigny (1814-), Conceitos/Pandectismo (meados séc. XIX), Jurisprudência dos Interesses e Direito Livre (início séc. XX, 1900-1910), Realismo Americano (Holmes 1881, Llewellyn 1930s), Kelsen Teoria Pura (1934, 2ª ed. 1960). Há sobreposições, mas essa ordem capta o desenvolvimento principal."
+    },
+    {
+      type: "mc",
+      topic: "Interesses vs Realismo",
+      text: "Em que ponto a Jurisprudência dos Interesses e o Realismo Jurídico Americano convergem, apesar de suas diferentes tradições (alemã e americana)?",
+      options: [
+        "Ambas exigem que o juiz consulte a sociologia antes de decidir qualquer caso",
+        "Ambas reconhecem que o formalismo é insuficiente — o direito não se resolve apenas por lógica a partir de textos, mas exige a consideração de elementos extranormativos (interesses reais ou comportamento judicial real)",
+        "Ambas propõem que o costume seja a principal fonte do direito",
+        "Ambas rejeitam completamente a validade das normas positivas como parâmetro de decisão"
+      ],
+      correct: 1,
+      feedback: "A convergência é o anti-formalismo: tanto Heck (Alemanha) quanto Holmes (EUA) recusavam a tese de que o direito se resolve por manipulação lógica de textos. Para Heck, falta a dimensão dos interesses; para Holmes, falta a dimensão da experiência social. Ambos introduzem a realidade social no coração da teoria jurídica."
+    },
+    {
+      type: "mc",
+      topic: "Kelsen — Aplicação",
+      text: "Um decreto presidencial regula matéria que a Constituição reserva à lei. Para Kelsen, qual é o status jurídico desse decreto?",
+      options: [
+        "O decreto é inválido desde sua edição, pois viola a norma superior que determina que lei regule a matéria",
+        "O decreto é válido até ser anulado pelo órgão competente — até lá, produz efeitos jurídicos e é norma do sistema",
+        "O decreto é válido moralmente se seu conteúdo for justo, ainda que formalmente incompetente",
+        "O decreto é nulo e inexistente juridicamente, pois a validade pressupõe perfeição formal absoluta"
+      ],
+      correct: 1,
+      feedback: "Kelsen ensinava que norma inconstitucional não é inexistente — é nula anulavelmente: produz efeitos até que o órgão competente (tribunal constitucional) a declare inválida. Antes disso, ela existe no sistema e deve ser obedecida — o que distingue nulidade de anulabilidade na teoria kelseniana das normas viciadas."
+    },
+    {
+      type: "open",
+      text: "Imagine que você é consultor de uma corte constitucional que está elaborando um novo manual de interpretação. Você deve recomendar qual ou quais métodos das escolas estudadas devem orientar a corte. Justifique sua escolha considerando as contribuições e limites de cada escola, e explique como compor um método integrado que evite os excessos de cada corrente.",
+      gabarito: "O candidato deve demonstrar domínio crítico de todas as escolas. Uma resposta completa incluiria: (1) Rejeição do exegismo puro: uma corte constitucional não pode ser 'boca da lei' — trabalha com cláusulas abertas e princípios que exigem valoração; (2) Contribuição de Savigny: o método histórico-evolutivo é útil para identificar a origem e o desenvolvimento dos institutos constitucionais, evitando anacronismos interpretativos; (3) Contribuição da Jurisprudência dos Conceitos: o rigor sistemático e a coerência conceitual são indispensáveis para dar previsibilidade — a corte precisa de dogmática consistente; (4) Contribuição central da Jurisprudência dos Interesses: a identificação dos fins e interesses que os dispositivos constitucionais protegem é o núcleo do método teleológico, essencial para uma corte que aplica princípios; (5) Rejeição do Direito Livre irrestrito: a corte não pode afastar a Constituição por razões de justiça — o risco democrático e de arbítrio é alto; (6) Contribuição do Realismo: a corte deve ser consciente de seus próprios limites e vieses, exigindo fundamentação controlável e previsível — o realismo como antídoto ao auto-engano formalista; (7) Contribuição de Kelsen: a estrutura hierárquica e a distinção entre validade e eficácia são instrumentos fundamentais do controle de constitucionalidade. Método integrado: hermenêutica constitucional que combina o texto (elemento gramatical), a história (elemento histórico), o sistema (elemento sistemático), os fins (elemento teleológico/Heck) e a consciência de que a aplicação é sempre ato de valoração que exige fundamentação explícita e controlável."
+    }
+  ]
+}
+
+];
+
+// ═══════════════════════════════
+// STATE & LOGIC
+// ═══════════════════════════════
+let currentQuizIndex = -1;
+let answers = {};
+let submitted = false;
+let scores = {};
+
+function showHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('home-screen').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('.nav-item').classList.add('active');
+  renderHomeCards();
+  updateProgress();
+}
+
+function renderHomeCards() {
+  const sg = document.getElementById('subject-grid');
+  const mg = document.getElementById('mixed-grid');
+  sg.innerHTML = '';
+  mg.innerHTML = '';
+
+  const subjectNames = [
+    "Escola da Exegese","Historicismo Jurídico (Savigny)","Jurisprudência dos Conceitos","Jurisprudência dos Interesses","Mov. do Direito Livre","Realismo Jurídico","Kelsen — Teoria Pura"
+  ];
+
+  for (let i = 0; i < 7; i++) {
+    const done = scores[i] !== undefined;
+    const card = document.createElement('div');
+    card.className = 'subject-card';
+    card.onclick = () => startQuiz(i);
+    card.innerHTML = `
+      <div class="num">SIMULADO ${String(i+1).padStart(2,'0')}</div>
+      <h3>${subjectNames[i]}</h3>
+      <div class="sub-meta">10 fechadas + 1 discursiva</div>
+      ${done ? `<div class="done-badge">${scores[i]}/10 ✓</div>` : ''}
+    `;
+    sg.appendChild(card);
+  }
+
+  const mixedLabels = ['Misto I','Misto II','Misto III'];
+  for (let i = 7; i < 10; i++) {
+    const done = scores[i] !== undefined;
+    const card = document.createElement('div');
+    card.className = 'mixed-card';
+    card.onclick = () => startQuiz(i);
+    card.innerHTML = `
+      <strong class="m-num">${done ? scores[i]+'/10' : String(i-6).padStart(2,'0')}</strong>
+      <span>${mixedLabels[i-7]} ${done ? '✓' : '— Todos os temas'}</span>
+    `;
+    mg.appendChild(card);
+  }
+}
+
+function updateProgress() {
+  const done = Object.keys(scores).length;
+  const pct = (done / 10) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = done + ' / 10 simulados';
+}
+
+function startQuiz(idx) {
+  currentQuizIndex = idx;
+  answers = {};
+  submitted = false;
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('quiz-screen').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + idx).classList.add('active');
+
+  const quiz = QUIZZES[idx];
+  document.getElementById('quiz-eyebrow').textContent = quiz.eyebrow;
+  document.getElementById('quiz-title').textContent = quiz.title;
+  document.getElementById('quiz-meta').textContent = quiz.meta;
+
+  renderQuestions(quiz);
+}
+
+function renderQuestions(quiz) {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  quiz.questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+
+    if (q.type === 'mc') {
+      card.innerHTML = `
+        <div class="q-num">
+          QUESTÃO ${String(qi+1).padStart(2,'0')}
+          ${q.topic ? `<span class="q-topic-tag">${q.topic}</span>` : ''}
+        </div>
+        <div class="q-text">${q.text}</div>
+        <ul class="options-list" id="opts-${qi}">
+          ${q.options.map((opt, oi) => `
+            <li>
+              <button class="option-btn" data-qi="${qi}" data-oi="${oi}" onclick="selectOption(${qi},${oi})">
+                <span class="option-letter">${['A','B','C','D'][oi]}</span>${opt}
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+        <div class="feedback-box" id="fb-${qi}"></div>
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="q-num">
+          QUESTÃO DISCURSIVA
+          ${q.topic ? `<span class="q-topic-tag">${q.topic}</span>` : ''}
+        </div>
+        <div class="q-text">${q.text}</div>
+        <div class="open-question">
+          <textarea id="open-${qi}" placeholder="Desenvolva sua resposta aqui..."></textarea>
+          <button class="btn-gabarito" onclick="toggleGabarito(${qi})">Ver Gabarito Esperado</button>
+          <div class="open-gabarito" id="gab-${qi}">
+            <div class="gabarito-label">Gabarito Comentado</div>
+            <p>${q.gabarito}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    container.appendChild(card);
+  });
+
+  updateCounter();
+}
+
+function selectOption(qi, oi) {
+  if (submitted) return;
+  answers[qi] = oi;
+
+  const opts = document.querySelectorAll(`[data-qi="${qi}"]`);
+  opts.forEach(b => b.classList.remove('selected-correct','selected-wrong'));
+  opts[oi].classList.add('temp-selected');
+  opts.forEach(b => {
+    b.classList.remove('temp-selected');
+    b.style.borderColor = '';
+    b.style.background = '';
+    b.style.color = '';
+  });
+  opts[oi].style.borderColor = 'var(--gold)';
+  opts[oi].style.background = 'var(--gold-pale)';
+  opts[oi].style.color = 'var(--ink)';
+
+  updateCounter();
+}
+
+function updateCounter() {
+  const quiz = QUIZZES[currentQuizIndex];
+  const mcCount = quiz.questions.filter(q => q.type === 'mc').length;
+  const answered = Object.keys(answers).length;
+  document.getElementById('q-counter').textContent = `${answered} / ${mcCount} respondidas`;
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+
+  const quiz = QUIZZES[currentQuizIndex];
+  let correct = 0;
+  const resultMap = {};
+
+  quiz.questions.forEach((q, qi) => {
+    if (q.type === 'mc') {
+      const chosen = answers[qi];
+      const opts = document.querySelectorAll(`[data-qi="${qi}"]`);
+      opts.forEach(b => {
+        b.disabled = true;
+        b.style.borderColor = '';
+        b.style.background = '';
+        b.style.color = '';
+      });
+
+      const fb = document.getElementById('fb-' + qi);
+
+      if (chosen === undefined) {
+        opts[q.correct].classList.add('reveal-correct');
+        fb.className = 'feedback-box wrong';
+        fb.style.display = 'block';
+        fb.textContent = '⚠ Não respondida. ' + q.feedback;
+        resultMap[qi] = 'bad';
+      } else if (chosen === q.correct) {
+        opts[chosen].classList.add('selected-correct');
+        fb.className = 'feedback-box correct';
+        fb.style.display = 'block';
+        fb.textContent = '✓ Correto! ' + q.feedback;
+        correct++;
+        resultMap[qi] = 'ok';
+      } else {
+        opts[chosen].classList.add('selected-wrong');
+        opts[q.correct].classList.add('reveal-correct');
+        fb.className = 'feedback-box wrong';
+        fb.style.display = 'block';
+        fb.textContent = '✗ Incorreto. ' + q.feedback;
+        resultMap[qi] = 'bad';
+      }
+    } else {
+      resultMap[qi] = 'open';
+    }
+  });
+
+  scores[currentQuizIndex] = correct;
+  document.getElementById('nav-' + currentQuizIndex).classList.add('completed');
+  document.getElementById('nav-' + currentQuizIndex).querySelector('.nav-score') ||
+    (document.getElementById('nav-' + currentQuizIndex).innerHTML +=
+      `<span class="nav-score">${correct}/10</span>`);
+
+  updateProgress();
+
+  document.getElementById('btn-submit').textContent = 'Ver Resultado';
+  document.getElementById('btn-submit').onclick = () => showResult(correct, resultMap);
+}
+
+function toggleGabarito(qi) {
+  const gab = document.getElementById('gab-' + qi);
+  gab.style.display = gab.style.display === 'block' ? 'none' : 'block';
+}
+
+function showResult(correct, resultMap) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('result-screen').classList.add('active');
+
+  const quiz = QUIZZES[currentQuizIndex];
+  document.getElementById('res-eyebrow').textContent = quiz.eyebrow;
+  document.getElementById('score-num').textContent = correct;
+
+  const ring = document.getElementById('score-ring');
+  ring.className = 'score-ring ' + (correct >= 7 ? 'pass' : correct >= 5 ? '' : 'fail');
+
+  const pct = Math.round((correct/10)*100);
+  document.getElementById('result-title').textContent =
+    correct >= 9 ? 'Excelente domínio do conteúdo' :
+    correct >= 7 ? 'Bom desempenho' :
+    correct >= 5 ? 'Desempenho razoável — revise os temas errados' :
+    'É necessário revisar o material';
+
+  document.getElementById('result-sub').textContent =
+    `Você acertou ${correct} de 10 questões fechadas (${pct}%). Revise os itens marcados abaixo.`;
+
+  const grid = document.getElementById('review-grid');
+  grid.innerHTML = '';
+  quiz.questions.forEach((q, qi) => {
+    const dot = document.createElement('div');
+    dot.className = 'review-dot ' + (resultMap[qi] || 'open');
+    dot.textContent = String(qi+1).padStart(2,'0');
+    dot.title = q.type === 'open' ? 'Discursiva' : resultMap[qi] === 'ok' ? 'Correta' : 'Incorreta';
+    grid.appendChild(dot);
+  });
+
+  const nextBtn = document.getElementById('next-quiz-btn');
+  if (currentQuizIndex < 9) {
+    nextBtn.style.display = 'inline-block';
+  } else {
+    nextBtn.style.display = 'none';
+  }
+}
+
+function retryQuiz() {
+  startQuiz(currentQuizIndex);
+}
+
+function nextQuiz() {
+  if (currentQuizIndex < 9) startQuiz(currentQuizIndex + 1);
+}
+
+// Init
+renderHomeCards();
+updateProgress();
+</script>
+</body>
+</html>
